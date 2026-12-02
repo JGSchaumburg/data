@@ -31,7 +31,7 @@ The current SEPTA student pass covers grades 7–12, with a 1.5-mile distance ru
 
 The 71,036 is labeled a "utilization estimate" and at 54% of the eligible pool matches the current monthly active rate (47–57%), suggesting SEPTA already discounted for students who won't ride. The remaining questions are about summer billing, the rate, and the billing model.
 
-An interactive calculator is at [phillystudentfares.netlify.app/calculator](https://phillystudentfares.netlify.app/calculator).
+An interactive calculator is at [transit-forward-philly.github.io/data/student-pass-calculator](https://transit-forward-philly.github.io/data/student-pass-calculator/). Its source is in [`site/student-pass-calculator/`](../../../site/student-pass-calculator/).
 
 ## Known gaps and caveats
 
