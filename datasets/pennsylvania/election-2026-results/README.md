@@ -2,7 +2,7 @@
 
 **One-line summary:** Unofficial winners of all 228 Pennsylvania legislative races on the Nov 3, 2026 ballot (203 House, 25 Senate), with each seat's 2025–26 incumbent and whether the seat held or flipped.
 
-> **Unofficial.** These are MultiState's results as of 2026-11-10, not certified returns. Three House races were still being counted. Replace `result_status = "unofficial"` seat by seat once the Department of State certifies.
+> **Unofficial.** These are MultiState's results as of 2026-11-10, not certified returns. The three House races MultiState was still counting (HD-41, 143, 147) were filled in on 2026-12-01 from palegis's 2027–28 roster of seated members. Replace `result_status = "unofficial"` seat by seat once the Department of State certifies.
 
 ## Source
 
@@ -55,16 +55,16 @@ Every other post is in the separate [`legislature-leadership-2027-28`](../legisl
 
 | | Democratic | Republican | Not yet called |
 |---|---|---|---|
-| House (203 seats) | 111 | 89 | 3 (HD-41, 143, 147) |
+| House (203 seats) | 114 | 89 | 0 |
 | Senate, of the 25 seats up | 16 | 9 | 0 |
 
-- **15 seats changed party, and 14 incumbents lost,** matching MultiState's own summary. Thirteen flipped R to D: House HD-13, 18, 44, 88 (open seat), 131, 137, 142, 160 and 187, and Senate SD-6, 16, 24 and 40. Two flipped D to R: HD-12 (Scott Timko over Brandon Dukes) and SD-36 (Tom Jones over James Malone).
-- **The House goes from 103-100 to 111-89** with three races uncounted. The Senate goes from 27-23 Republican to 26-24 Democratic, counting the 10 Democratic seats not on the ballot.
+- **18 seats changed party, and 17 incumbents lost.** MultiState's own summary (15 and 14) predates the last three House calls. Sixteen flipped R to D: House HD-13, 18, 41, 44, 88 (open seat), 131, 137, 142, 143, 147, 160 and 187, and Senate SD-6, 16, 24 and 40. Two flipped D to R: HD-12 (Scott Timko over Brandon Dukes) and SD-36 (Tom Jones over James Malone).
+- **The House goes from 103-100 to 114-89.** The Senate goes from 27-23 Republican to 26-24 Democratic, counting the 10 Democratic seats not on the ballot.
 - **63 races were unopposed,** about three in four of them Democratic, per MultiState.
 
 ## Known gaps and caveats
 
-- **Unofficial and incomplete.** HD-143 and HD-147 were narrowly trailing for the Republican incumbents and HD-41's Republican incumbent trailed by a few dozen votes, per MultiState. Do not publish seat totals as final.
+- **Unofficial.** No seat here is certified yet. HD-41, 143 and 147 come from palegis's 2027–28 roster (checked 2026-12-01), not from vote counts, so those three records have no totals. On 2026-11-10 MultiState had HD-41's Republican incumbent trailing by a few dozen votes and the other two narrowly trailing.
 - **Senate seats not on the ballot** have no record here. Their holders are in the 2025–26 roster.
 - **Names are as MultiState writes them** (for example, "Bryan F Allen Jr"), and may differ from palegis.us.
 - **HD-12 flipped back** in a rematch of the August 2026 special election that Dukes won by fewer than 100 votes. Dukes is in the 2025–26 roster as of 2026-10-05.
