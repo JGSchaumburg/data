@@ -1,0 +1,217 @@
+name: SEPTA Regional Rail stations update
+
+# Once a month, pulls SEPTA's public Regional Rail Stations layer
+# (pipelines/septa_regional_rail_stations/fetch.py). If any row changed, it rebuilds what depends on it,
+# opens a pull request with the changed files for a person to review:
+#   - the Regional Rail station districts (pipelines/regional_rail_station_districts/build.py)
+#   - the Accelerate station, summary and coverage files (pipelines/septa_gtfs_update/rebuild.sh,
+#     at the GTFS release already pinned in the repo)
+# It never pushes to main. Downloads (TIGER/Line, GTFS, Census blocks) stay on the runner.
+#
+# Runs:
+#   - on the 3rd of every month;
+#   - by hand from the Actions tab (optionally as a dry run that only builds);
+#   - on pull requests that change this file or the scripts it runs, as a dry run that always
+#     rebuilds, so a reviewer can see the chain still works.
+# The patch, diffstat, build log and pull request text of every run are kept as the
+# "rr-stations-update" artifact.
+on:
+  schedule:
+    - cron: "41 11 3 * *" # 11:41 UTC on the 3rd
+  workflow_dispatch:
+    inputs:
+      open_pr:
+        description: "Open or update the pull request (untick for a dry run that only builds)"
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - ".github/workflows/septa-rr-stations-update.yml"
+      - "pipelines/septa_regional_rail_stations/**"
+      - "pipelines/regional_rail_station_districts/build.py"
+
+# Read-only by default. Only the pull-request job below gets more, and only what it needs.
+permissions:
+  contents: read
+
+concurrency:
+  group: septa-rr-stations-update-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+env:
+  BRANCH: automation/septa-rr-stations-update
+  STATIONS: datasets/septa-region/septa-regional-rail-stations/septa-regional-rail-stations.csv
+  DISTRICTS: datasets/septa-region/regional-rail-station-districts/regional-rail-station-districts.csv
+
+jobs:
+  build:
+    # Fetches and rebuilds with a read-only token. It does not push anything: it hands the result to
+    # the next job as a patch.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      proceed: ${{ steps.check.outputs.proceed }}
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipelines/septa_gtfs_update/requirements.txt
+
+      - name: Fetch the stations layer
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only; to read the update branch below
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/rr-stations-update"; mkdir -p "$out"
+          git show "HEAD:$STATIONS" > "$out/stations-before.csv"
+          python pipelines/septa_regional_rail_stations/fetch.py "$STATIONS"
+          changed=false; git diff --quiet -- "$STATIONS" || changed=true
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "Stations layer changed: $changed." | tee -a "$GITHUB_STEP_SUMMARY"
+          proceed=$changed
+          [[ "$EVENT" == "pull_request" ]] && proceed=true # dry run: always exercise the rebuild
+          # On the monthly run, stop if the update branch already proposes this exact layer.
+          if [[ "$changed" == true && "$EVENT" == "schedule" ]] && \
+             gh api "repos/$REPO/contents/$STATIONS?ref=$BRANCH" -H "Accept: application/vnd.github.raw" 2>/dev/null \
+               | cmp -s - "$STATIONS"; then
+            echo "$BRANCH already proposes this." | tee -a "$GITHUB_STEP_SUMMARY"
+            proceed=false
+          fi
+          echo "proceed=$proceed" >> "$GITHUB_OUTPUT"
+
+      - name: Install packages
+        if: steps.check.outputs.proceed == 'true'
+        run: pip install -r pipelines/septa_gtfs_update/requirements.txt
+
+      - name: Rebuild what depends on the stations
+        if: steps.check.outputs.proceed == 'true'
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/rr-stations-update"; cache="$RUNNER_TEMP/cache"
+          today=$(date -u +%Y-%m-%d)
+          {
+            python pipelines/regional_rail_station_districts/build.py "$DISTRICTS" "$cache"
+            bash pipelines/septa_gtfs_update/rebuild.sh "$cache"
+          } 2>&1 | tee "$out/build.log"
+          # Keep the dataset dates honest: only for files that actually changed.
+          if ! git diff --quiet -- "$STATIONS"; then
+            sed -i -E "s/^- \*\*Pulled on:\*\* [0-9-]+$/- **Pulled on:** $today/" \
+              datasets/septa-region/septa-regional-rail-stations/README.md
+          fi
+          if ! git diff --quiet -- "$DISTRICTS"; then
+            sed -i -E "s/^- \*\*Built on:\*\* [0-9-]+$/- **Built on:** $today/" \
+              datasets/septa-region/regional-rail-station-districts/README.md
+          fi
+
+      - name: Make the patch and the pull request text
+        if: steps.check.outputs.proceed == 'true'
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/rr-stations-update"
+          git diff --binary > "$out/changes.patch"
+          git diff --stat > "$out/diffstat.txt"
+          python pipelines/septa_regional_rail_stations/diff.py "$out/stations-before.csv" "$STATIONS" > "$out/stations-changes.md"
+          cat > "$out/body.md" <<EOF
+          SEPTA changed its [Regional Rail Stations layer](https://services2.arcgis.com/9U43PSoL47wawX5S/arcgis/rest/services/Regional_Rail_Stations/FeatureServer/0). This pulls it again and rebuilds what depends on it: the Regional Rail station districts (\`datasets/septa-region/regional-rail-station-districts/\`) and the Accelerate station, summary and coverage files, at the GTFS release already pinned.
+
+          ### What changed in the layer
+          $(cat "$out/stations-changes.md")
+
+          ### Files changed
+          \`\`\`
+          $(cat "$out/diffstat.txt")
+          \`\`\`
+
+          ### Before merging, a person should check
+          - [ ] The changes are real edits by SEPTA, not a broken or partial layer (row count, blank columns).
+          - [ ] Counts written in prose still match: the two station dataset READMEs (155 rows, 154 distinct stations, the caveats about County and districts) and the Accelerate README.
+          - [ ] A station that moved or was added has the right House, Senate and Council district. \`pipelines/regional_rail_station_districts/check_with_census_geocoder.py\` checks districts against the Census geocoder by address.
+          - [ ] Changes not caused by the layer (the builds refetch district maps and read other datasets in this repo) are expected.
+
+          Builds ran on GitHub Actions: [run log]($RUN_URL). Opened automatically by \`.github/workflows/septa-rr-stations-update.yml\`. Push fixes to this branch as needed; the workflow will not overwrite commits made by people.
+          EOF
+          { echo '### Pull request text'; cat "$out/body.md"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the patch, diffstat, build log and text
+        if: steps.check.outputs.proceed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rr-stations-update
+          path: ${{ runner.temp }}/rr-stations-update/
+          retention-days: 30
+
+  pull-request:
+    # Only on main (the monthly run, or a run by hand without "dry run"), only when the layer changed,
+    # never on pull requests.
+    needs: build
+    if: >-
+      needs.build.outputs.proceed == 'true' && needs.build.outputs.changed == 'true' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.open_pr))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # This job runs no project code: it applies the patch from the build job, commits it to the
+    # automation/septa-rr-stations-update branch and opens or updates a pull request.
+    permissions:
+      contents: write # to push the automation/septa-rr-stations-update branch (it never pushes to main)
+      pull-requests: write # to open the pull request, or update its title and description
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Get the patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rr-stations-update
+          path: ${{ runner.temp }}/rr-stations-update
+
+      - name: Commit, push the branch and open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$BRANCH" != "main" ]] || { echo "::error::refusing to push to main"; exit 1; }
+          in="$RUNNER_TEMP/rr-stations-update"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Don't overwrite fixes a person pushed to an open update pull request: leave a comment
+          # instead. A branch with no open pull request (merged or closed) is simply replaced.
+          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          people=""
+          if [[ -n "$pr" ]] && git fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" 2>/dev/null; then
+            people=$(git log "origin/main..origin/$BRANCH" --format='%ae' \
+                     | grep -v '^41898282+github-actions\[bot\]@users.noreply.github.com$' || true)
+          fi
+          if [[ -n "$people" ]]; then
+            gh pr comment "$pr" --body "SEPTA's Regional Rail Stations layer changed again, but $BRANCH has commits from people, so this run did not replace it. Merge or close this pull request and the next monthly run will propose the newer layer. Run: $RUN_URL"
+            exit 0
+          fi
+
+          title="Update SEPTA Regional Rail stations ($(date -u +%Y-%m-%d))"
+          git checkout -B "$BRANCH"
+          git apply --index "$in/changes.patch"
+          git commit -q -m "$title" -m "Automated by .github/workflows/septa-rr-stations-update.yml. Run: $RUN_URL"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          if [[ -n "$pr" ]]; then
+            gh pr edit "$pr" --title "$title" --body-file "$in/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$in/body.md"
+          fi
