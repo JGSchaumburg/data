@@ -5,7 +5,7 @@
 ## Source
 
 - **SDP Exhibit A:** Resolution 260441, presented to the City Council Transportation & Public Utilities Committee on October 6, 2026 (CM Landau hearing record)
-- **SDP enrollment:** 2025–26 October 1 count, [OpenDataPhilly](https://opendataphilly.org/datasets/sdp-school-enrollment-and-demographics/). The 2026–27 count was not yet posted as of 2026-11-23.
+- **SDP enrollment:** 2025–26 October 1 count, [OpenDataPhilly](https://opendataphilly.org/datasets/sdp-school-enrollment-and-demographics/). The 2026–27 count was not yet posted as of 2026-12-05.
 - **SDP catchment retention:** students by home catchment and enrolled school, 2025–26, [OpenDataPhilly](https://opendataphilly.org/datasets/sdp-school-catchment-retention/); [catchment boundaries](https://opendataphilly.org/datasets/sdp-school-catchment-areas/) for 2024–25
 - **PDE non-public enrollment:** [Private and Nonpublic Schools Enrollment 2025–26](https://www.pa.gov/agencies/education/data-and-reporting/enrollment), schools located in Philadelphia
 - **Student Fares That Work:** [phillystudentfares.netlify.app/costs](https://phillystudentfares.netlify.app/costs), SDP materials from December 2024 (also read into the hearing record, transcript 171:19–172:8)
@@ -183,7 +183,7 @@ An interactive calculator is at [phillystudentfares.netlify.app/calculator](http
 - **Non-public enrollment is by school location, not student residence.** PDE counts students at schools in Philadelphia; some may commute from outside the city. Non-public students are not in the travel-time work.
 - **524 publicly funded non-public students** may overlap with SDP's counts. Using private-pay only (18,760) avoids double counting.
 - **Cyber charter students (14,827, all grades)** are excluded from the pools and travel times; they have no daily trip to a school building.
-- **2025–26 data.** The 2026–27 enrollment count was not yet posted as of 2026-11-23.
+- **2025–26 data.** The 2026–27 enrollment count was not yet posted as of 2026-12-05.
 
 ## License
 

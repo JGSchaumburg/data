@@ -47,4 +47,4 @@ python scripts/build_dataset_files.py --core path/to/core-tables --routing path/
 - The travel times were rerun on 2026-11-23 with corrected school locations, which lowered the tiers slightly from the October figures (see the [routing README](routing/README.md#rerun-against-the-published-numbers)).
 - Estimates are by catchment, not by student, and the flow file has no grades: grade bands are scaled from each school's grade mix.
 - Use of passes by students within 1.5 miles of school, and summer billing in the current program, are unknown; both are assumptions in the scenarios.
-- Enrollment is 2025–26; the 2026–27 count was not yet posted as of 2026-11-23.
+- Enrollment is 2025–26; the 2026–27 count was not yet posted as of 2026-12-05.
