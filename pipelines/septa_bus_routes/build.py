@@ -30,16 +30,15 @@ day is blank only when no direction has two trips.
 `service_kind`, from the GTFS route_id, so district counts can leave out special services:
     no trips          the route has no trips at all in this release
     overnight         route_id ends in _OWL (L1 OWL, B1 OWL)
-    rail replacement  route_id ends in _BUS (M1 Bus, D1 Bus, D2 Bus, NOR Bus; FOX, T and WTR Bus have no trips)
+    rail replacement  route_id ends in _BUS (FOX Bus, M1 Bus; D1, D2, NOR, T and WTR Bus have no trips)
     school            route_id is a number from 400 to 499 (SEPTA's school trippers)
     regular           everything else
 
 Writes to OUTPUT_DIR:
     septa-bus-routes.csv      one row per GTFS bus and trackless trolley route (trolley and Metro routes
-                              left out). 27 rows have a blank Wednesday headway: 18 school trippers,
-                              4 routes with no trips in this release, 3 rail-replacement shuttles
-                              with no trips that day (D1 Bus, D2 Bus, NOR Bus) and 2 overnight OWL
-                              routes that run outside 7:00 to 19:00
+                              left out). 26 rows have a blank Wednesday headway: 18 school trippers,
+                              6 routes with no trips in this release and 2 overnight OWL routes
+                              that run outside 7:00 to 19:00
     septa-bus-routes.geojson  one feature per route: its GTFS shapes dissolved into one MultiLineString
                               (see map_lines), for mapping
 """
