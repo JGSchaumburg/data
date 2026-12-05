@@ -1,6 +1,7 @@
 catchment_level,catchments,mode,median_minutes,p90_minutes,max_minutes
-middle,126,walk 3.0 mph,8,13,17
-middle,126,transit,8,,
-high,22,walk 3.0 mph,20.5,33,39
-high,22,walk 2.5 mph,25.5,,
-high,22,transit,18,25,30
+middle,126,walk 3.0 mph,8.0,13.0,17.0
+middle,126,walk 2.5 mph,9.0,16.0,21.0
+middle,126,transit,8.0,13.0,17.0
+high,22,walk 3.0 mph,20.5,33.0,39.0
+high,22,walk 2.5 mph,25.5,39.0,47.0
+high,22,transit,18.0,25.0,30.5
