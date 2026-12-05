@@ -9,7 +9,7 @@ Sources:
         AI help and shared in TFP Slack on 2026-11-11. Names, programs, statuses, quantities and
         page numbers come from it. Each name was checked against the plan text and each page
         number against the plan PDF (printed page = 2 x PDF page - 4) on 2026-11-24.
-    SEPTA GTFS release v202611010: station locations (through septa-accelerate-stations.csv) and
+    SEPTA GTFS release v202611220: station locations (through septa-accelerate-stations.csv) and
         bus route shapes for Routes 47, 72 and 76.
     City of Philadelphia Council Districts 2024 and Census TIGER/Line 2024 House and Senate
         districts, through the helpers in build.py.

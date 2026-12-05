@@ -4,12 +4,12 @@
 
 ## Source
 
-- **Original source:** SEPTA GTFS release [`v202611010`](https://github.com/septadev/GTFS/releases/tag/v202611010) (schedule starting 2026-11-01), the bus feed `google_bus.zip`: routes, trips, stop times, calendars and shapes.
+- **Original source:** SEPTA GTFS release [`v202611220`](https://github.com/septadev/GTFS/releases/tag/v202611220) (schedule starting 2026-11-22), the bus feed `google_bus.zip`: routes, trips, stop times, calendars and shapes.
 - **Frequent network:** SEPTA colors its weekday frequent routes red in GTFS (`route_color` EF3340). Its [maps and signs page](https://wwww.septa.org/initiatives/bus/maps-signs/) defines Frequent Red routes as arriving "every 15 minutes or better from 6 am to 9 pm weekdays."
 - **Districts:** Census TIGER/Line 2024 Pennsylvania House and Senate districts, and the City of Philadelphia [Council Districts 2024](https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Council_Districts_2024/FeatureServer/0) layer (the ArcGIS layer behind OpenDataPhilly), pulled 2026-11-17.
-- **Pulled on:** 2026-11-17 (GTFS); built 2026-11-25
+- **Pulled on:** 2026-12-05 (GTFS); built 2026-11-25
 - **Geography:** SEPTA's city and suburban bus and trackless trolley routes. Districts cover Pennsylvania only; Council districts cover Philadelphia only.
-- **Time period covered:** The schedule in force from 2026-11-01, measured on Wednesday 2026-11-18, Saturday 2026-11-21 and Sunday 2026-11-22.
+- **Time period covered:** The schedule in force from 2026-11-22, measured on Wednesday 2026-12-09, Saturday 2026-12-12 and Sunday 2026-12-13.
 
 ## Processing
 
@@ -52,7 +52,7 @@ Script: [`pipelines/septa_bus_routes/build.py`](../../../pipelines/septa_bus_rou
 - **Districts are generous.** A route counts in every district it touches, including districts it only runs along the edge of or crosses briefly. Do not read a district's route count as service to the people living there.
 - **This is the schedule.** Headways are what SEPTA scheduled. For how late buses actually ran, see [SEPTA bus delay](../septa-bus-delay/).
 - **The measured window is narrower than SEPTA's definition.** SEPTA defines Frequent Red as 6 am to 9 pm; the measurement here covers 7:00 to 19:00. An average headway can also hide uneven spacing, so check the maximum gap.
-- **One schedule version.** SEPTA reissues GTFS every week or two. These numbers are for `v202611010`.
+- **One schedule version.** SEPTA reissues GTFS every week or two. These numbers are for `v202611220`.
 - **Map lines are simplified.** The GeoJSON is for maps. Use the district columns, which come from the full shapes, rather than re-joining the simplified lines.
 
 ## License
