@@ -7,7 +7,7 @@ Sources:
     SEPTA Accelerate plan and county fact sheets, November 2026 (https://www.septa.org/accelerate/).
         Read by hand; the service tiers and trolley proposals below are typed in from them, with
         the page each one comes from.
-    SEPTA GTFS release v202611010 (https://github.com/septadev/GTFS/releases/tag/v202611010):
+    SEPTA GTFS release v202611220 (https://github.com/septadev/GTFS/releases/tag/v202611220):
         station and stop locations, line order, wheelchair_boarding.
     City of Philadelphia, Council Districts 2024 (ArcGIS layer behind OpenDataPhilly):
         Council district polygons.
@@ -47,7 +47,7 @@ from build import NEAR_M, PROJ, records, tiger_districts, tiger_places  # noqa: 
 ROOT = Path(__file__).resolve().parents[2]
 D = ROOT / "datasets"
 
-GTFS_TAG = "v202611010"
+GTFS_TAG = "v202611220"
 GTFS_URL = f"https://github.com/septadev/GTFS/releases/download/{GTFS_TAG}/gtfs_public.zip"
 COUNCIL_URL = (
     "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Council_Districts_2024/FeatureServer/0/query"

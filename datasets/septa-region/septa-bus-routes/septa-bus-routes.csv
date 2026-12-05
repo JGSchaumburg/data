@@ -142,15 +142,15 @@ route,name,route_type,service_kind,wed_avg_headway_min,wed_max_gap_min,sat_avg_h
 495,Southmptn-Worthngtn to 10th-Lycomng,bus,school,,,,,,,false,170; 172; 177; 179; 180; 197; 202; 203,2; 3; 5,5; 7; 9; 10,https://www.septa.org/schedules/495
 B1 OWL,Midnight-5am Service (Bus) for B1,bus,overnight,,,,,,,false,175; 181; 182; 184; 185; 190; 197; 198; 201,1; 3; 4; 8,1; 2; 5; 8; 9,https://www.septa.org/schedules/B1_OWL
 BLVDDIR,Blvd Direct Neshaminy Mall to FTC,bus,regular,13.8,16.0,15.0,16.0,15.0,16.0,false,18; 170; 172; 173; 174; 177; 179; 202,2; 5; 6,6; 7; 10,https://www.septa.org/schedules/BLVDDIR
-D1 Bus,Route 101 Bus,bus,rail replacement,,,,,,,false,161; 163; 164; 165,9; 26,,https://www.septa.org/schedules/D1_BUS
-D2 Bus,Route 102 Bus,bus,rail replacement,,,,,,,false,162; 163; 164,8; 26,,https://www.septa.org/schedules/D2_BUS
-FOX Bus,Fox Chase Shuttle Bus,bus,no trips,,,,,,,false,,,,https://www.septa.org/schedules/FOX_BUS
+D1 Bus,Route 101 Bus,bus,no trips,,,,,,,false,,,,https://www.septa.org/schedules/D1_BUS
+D2 Bus,Route 102 Bus,bus,no trips,,,,,,,false,,,,https://www.septa.org/schedules/D2_BUS
+FOX Bus,Fox Chase Shuttle Bus,bus,rail replacement,144.0,305.0,,,,,false,154; 172; 179; 198; 201; 203,2; 3; 4; 5,8; 9; 10,https://www.septa.org/schedules/FOX_BUS
 K,Ridge-Midvale to Arrott Transit Ctr,bus,regular,14.7,22.0,21.2,29.0,31.3,33.0,false,179; 190; 194; 198; 201; 203,2; 3; 4; 7,4; 7; 8; 9,https://www.septa.org/schedules/K
 L1 OWL,Midnight-5am Service (Bus) for L1,bus,overnight,,,,,,,false,10; 164; 175; 177; 179; 180; 181; 182; 188; 191; 192; 197,1; 2; 7; 8; 26,1; 3; 4; 5; 6; 7,https://www.septa.org/schedules/L1_OWL
 LUCYGO,Gold Loop through University City,bus,regular,17.6,30.0,,,,,false,10; 188,7; 8,3,https://www.septa.org/schedules/LUCYGO
 LUCYGR,Green Loop through University City,bus,regular,18.9,30.0,,,,,false,10; 188,7; 8,3,https://www.septa.org/schedules/LUCYGR
 M1 Bus,NHSL Shuttle Bus,bus,rail replacement,20.0,30.0,20.0,21.0,30.0,31.0,false,54; 149,17,,https://www.septa.org/schedules/M1_BUS
 MANN,Mann Loop,bus,no trips,,,,,,,false,,,,https://www.septa.org/schedules/MANN
-NOR Bus,Manayunk/Norristown Shuttle Bus,bus,rail replacement,,,,,,,false,54,7; 12; 17,,https://www.septa.org/schedules/NOR_BUS
+NOR Bus,Manayunk/Norristown Shuttle Bus,bus,no trips,,,,,,,false,,,,https://www.septa.org/schedules/NOR_BUS
 T Bus,City Hall to 40th-Market,bus,no trips,,,,,,,false,,,,https://www.septa.org/schedules/T_BUS
 WTR Bus,West Trenton Shuttle Bus,bus,no trips,,,,,,,false,,,,https://www.septa.org/schedules/WTR_BUS

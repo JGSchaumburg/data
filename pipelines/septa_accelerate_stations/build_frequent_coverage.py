@@ -11,7 +11,7 @@ Sources:
         and each block's internal point from the geographic header. This is the same P1_001N the Census
         API serves; the API answered every keyless request with a "Missing Key" page on 2026-11-25. The
         five county totals are checked against the published 2020 counts below.
-    SEPTA GTFS release v202611010 (through build.py): stops on the frequent bus routes and the trolley routes.
+    SEPTA GTFS release v202611220 (through build.py): stops on the frequent bus routes and the trolley routes.
     datasets/septa-region/septa-bus-routes/septa-bus-routes.csv: which bus routes are frequent
         (septa_frequent_weekday) and their measured Wednesday, Saturday and Sunday average headways.
     datasets/septa-region/septa-accelerate-station-service/septa-accelerate-stations.csv:

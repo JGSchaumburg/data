@@ -5,8 +5,8 @@ Usage (needs geopandas):
     python build.py OUTPUT_DIR [CACHE_DIR]
 
 Sources:
-    SEPTA GTFS release v202611010 (https://github.com/septadev/GTFS/releases/tag/v202611010,
-        schedule starting 2026-11-01): routes, trips, stop_times, calendars and shapes from
+    SEPTA GTFS release v202611220 (https://github.com/septadev/GTFS/releases/tag/v202611220,
+        schedule starting 2026-11-22): routes, trips, stop_times, calendars and shapes from
         google_bus.zip.
     Census TIGER/Line 2024 House and Senate districts and Philadelphia Council Districts 2024,
         through the helpers in ../septa_accelerate_stations/build.py (which uses
@@ -20,7 +20,7 @@ Sources:
 Downloads go to CACHE_DIR if given (and are reused from there), otherwise to a temporary folder.
 
 Frequency is measured from the schedule: for each route and direction, the trips that start
-between 7:00 and 19:00 on Wednesday 2026-11-18, Saturday 2026-11-21 and Sunday 2026-11-22.
+between 7:00 and 19:00 on Wednesday 2026-12-09, Saturday 2026-12-12 and Sunday 2026-12-13.
 `*_avg_headway_min` is 720 minutes divided by those trips, taking the less frequent direction.
 `*_max_gap_min` is the longest wait in that window, counting from 7:00 to the first trip and
 from the last trip to 19:00. Only directions with at least two trips in the window are measured,
@@ -30,16 +30,15 @@ day is blank only when no direction has two trips.
 `service_kind`, from the GTFS route_id, so district counts can leave out special services:
     no trips          the route has no trips at all in this release
     overnight         route_id ends in _OWL (L1 OWL, B1 OWL)
-    rail replacement  route_id ends in _BUS (M1 Bus, D1 Bus, D2 Bus, NOR Bus; FOX, T and WTR Bus have no trips)
+    rail replacement  route_id ends in _BUS (FOX Bus, M1 Bus; D1, D2, NOR, T and WTR Bus have no trips)
     school            route_id is a number from 400 to 499 (SEPTA's school trippers)
     regular           everything else
 
 Writes to OUTPUT_DIR:
     septa-bus-routes.csv      one row per GTFS bus and trackless trolley route (trolley and Metro routes
-                              left out). 27 rows have a blank Wednesday headway: 18 school trippers,
-                              4 routes with no trips in this release, 3 rail-replacement shuttles
-                              with no trips that day (D1 Bus, D2 Bus, NOR Bus) and 2 overnight OWL
-                              routes that run outside 7:00 to 19:00
+                              left out). 26 rows have a blank Wednesday headway: 18 school trippers,
+                              6 routes with no trips in this release and 2 overnight OWL routes
+                              that run outside 7:00 to 19:00
     septa-bus-routes.geojson  one feature per route: its GTFS shapes dissolved into one MultiLineString
                               (see map_lines), for mapping
 """
@@ -62,7 +61,7 @@ spec = importlib.util.spec_from_file_location("accelerate_build", HERE.parent / 
 ab = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ab)
 
-DAYS = {"wed": ("20261118", "wednesday"), "sat": ("20261121", "saturday"), "sun": ("20261122", "sunday")}
+DAYS = {"wed": ("20261209", "wednesday"), "sat": ("20261212", "saturday"), "sun": ("20261213", "sunday")}
 WINDOW = (7 * 3600, 19 * 3600)
 NOT_BUS = {"L1", "B1", "B2", "B3", "M1", "T1", "T2", "T3", "T4", "T5", "D1", "D2", "G1"}
 FREQUENT_RED = "EF3340"  # SEPTA's "Frequent Red" route color
