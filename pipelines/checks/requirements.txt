@@ -1,0 +1,2 @@
+# For pipelines/checks/check_derived.sh (default mode). --full also needs ../septa_gtfs_update/requirements.txt.
+duckdb==2.0.1

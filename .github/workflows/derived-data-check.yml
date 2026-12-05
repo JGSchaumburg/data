@@ -1,0 +1,97 @@
+name: Derived data check
+
+# Rebuilds derived datasets from the files committed on a pull request and fails if any output differs
+# from what is committed, so a change to an input (election results, legislators, stations, a build
+# script) can't merge with its outputs left stale. Runs pipelines/checks/check_derived.sh:
+#   - every pull request that touches datasets/, pipelines/ or the capital tracker's data gets the quick
+#     check (builds that read only committed files, plus the bus delay validation; seconds);
+#   - pull requests that touch the inputs of the map and GTFS builds get the full check too (downloads
+#     TIGER/Line, GTFS and Census blocks to the runner, nothing committed; about 2 minutes).
+# It only reads and reports. It changes nothing and needs no write permission.
+on:
+  pull_request:
+    paths:
+      - "datasets/**"
+      - "pipelines/**"
+      - "analyses/septa-capital-tip-tracker/data/**"
+      - ".github/workflows/derived-data-check.yml"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Run the full check (downloads maps and GTFS)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: derived-data-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # to list the files the pull request changes
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pipelines/checks/requirements.txt
+            pipelines/septa_gtfs_update/requirements.txt
+
+      - name: Decide quick or full
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_FULL: ${{ inputs.full }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == "workflow_dispatch" ]]; then
+            full="$INPUT_FULL"
+          else
+            # Inputs of the builds that download maps or GTFS (see check_derived.sh --full).
+            pattern='^(datasets/pennsylvania/(legislators-2025-2026|election-2026-results)/'
+            pattern+='|datasets/septa-region/(septa-regional-rail-stations|regional-rail-station-districts|septa-accelerate-station-service|septa-bus-routes)/'
+            pattern+='|analyses/septa-capital-tip-tracker/data/'
+            pattern+='|pipelines/(septa_accelerate_stations|septa_bus_routes|regional_rail_station_districts|septa_gtfs_update|checks)/'
+            pattern+='|\.github/workflows/derived-data-check\.yml$)'
+            changed=$(git diff --name-only "$BASE...$HEAD")
+            echo "$changed"
+            full=false
+            if grep -Eq "$pattern" <<< "$changed"; then full=true; fi
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "Full check: $full" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Install packages
+        env:
+          FULL: ${{ steps.mode.outputs.full }}
+        run: |
+          pip install -r pipelines/checks/requirements.txt
+          if [[ "$FULL" == "true" ]]; then pip install -r pipelines/septa_gtfs_update/requirements.txt; fi
+
+      - name: Rebuild and compare
+        env:
+          FULL: ${{ steps.mode.outputs.full }}
+        run: |
+          set -o pipefail
+          args=(); [[ "$FULL" == "true" ]] && args=(--full "$RUNNER_TEMP/cache")
+          if bash pipelines/checks/check_derived.sh "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/check.log"; then
+            echo "Derived files match what is committed." >> "$GITHUB_STEP_SUMMARY"
+          else
+            { echo '### Derived files are out of date'; echo '```'; sed -n '/differ from what is committed/,$p' "$RUNNER_TEMP/check.log" | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Derived files differ from what is committed. See the job summary for which ones and how to fix it."
+            exit 1
+          fi
