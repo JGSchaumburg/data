@@ -1,0 +1,23 @@
+grade_band,measure,band,students_est,pct_of_grade_band
+7-12,walk_minutes,under 20,20000,24.2
+7-12,walk_minutes,20-30,10208,12.3
+7-12,walk_minutes,30-45,12142,14.7
+7-12,walk_minutes,45-60,8708,10.5
+7-12,walk_minutes,over 60,31749,38.3
+7-12,transit_saving_minutes,under 1,19558,23.6
+7-12,transit_saving_minutes,1-5,7804,9.4
+7-12,transit_saving_minutes,5-10,7458,9.0
+7-12,transit_saving_minutes,10-20,11706,14.1
+7-12,transit_saving_minutes,20-30,7643,9.2
+7-12,transit_saving_minutes,30 or more,28637,34.6
+5-6,walk_minutes,under 20,13613,49.5
+5-6,walk_minutes,20-30,3155,11.5
+5-6,walk_minutes,30-45,3167,11.5
+5-6,walk_minutes,45-60,2041,7.4
+5-6,walk_minutes,over 60,5539,20.1
+5-6,transit_saving_minutes,under 1,13364,48.6
+5-6,transit_saving_minutes,1-5,2709,9.8
+5-6,transit_saving_minutes,5-10,1989,7.2
+5-6,transit_saving_minutes,10-20,2856,10.4
+5-6,transit_saving_minutes,20-30,1746,6.3
+5-6,transit_saving_minutes,30 or more,4851,17.6
