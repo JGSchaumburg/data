@@ -24,6 +24,13 @@ PLACES = {
     "NRG Station Ventilation Improvements, Phase 2": ("Metro", "NRG Station"),
 }
 
+# The Accelerate station file leaves Council district blank for Lawndale: its station point
+# sits 10-20 m outside the 2024 Council District 9 polygon (rail right of way), and the
+# city's boundary layer returns District 9 as the only district within 20 m. Checked
+# 2026-12-05 against the Council Districts 2024 layer. Applied here only, not to the
+# station file.
+COUNCIL_NEAREST = {("Regional Rail", "Lawndale"): "9"}
+
 
 def main(out):
     stations = {(r["mode"], r["station"]): r for r in csv.DictReader(open(STATIONS))}
@@ -35,7 +42,7 @@ def main(out):
             "value_millions": u["value_millions"],
             "placement": "station" if s else "not placed",
             "station": s["station"] if s else "", "station_mode": s["mode"] if s else "",
-            "council_district": s["council_district"] if s else "",
+            "council_district": (s["council_district"] or COUNCIL_NEAREST.get((s["mode"], s["station"]), "")) if s else "",
             "house_district": s["house_district"] if s else "",
             "senate_district": s["senate_district"] if s else "",
         })
