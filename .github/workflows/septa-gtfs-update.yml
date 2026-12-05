@@ -1,0 +1,253 @@
+name: SEPTA GTFS update
+
+# Checks septadev/GTFS for a schedule release newer than the one the SEPTA datasets use (GTFS_TAG in
+# pipelines/septa_accelerate_stations/build.py). When there is one, it moves the scripts to it, reruns
+# every build that reads GTFS (pipelines/septa_gtfs_update/rebuild.sh), and opens a pull request with
+# the changed files for a person to review. Every run also refreshes the list of SEPTA's releases with
+# GitHub's size and SHA-256 for each zip (datasets/septa-region/septa-gtfs-releases/), so a new,
+# re-uploaded or deleted release shows up in a pull request too. It never pushes to main. The GTFS
+# feeds and the other downloads stay on the runner and are not committed.
+#
+# Runs:
+#   - every day (cheap when nothing is new: a few API calls, then it stops);
+#   - by hand from the Actions tab, optionally for a given tag, or as a dry run that only builds;
+#   - on pull requests that change the update scripts or this file, as a dry run, so a reviewer
+#     can see the result before merging.
+# The patch, diffstat and build log of every run are kept as the "gtfs-update" artifact.
+on:
+  schedule:
+    - cron: "23 11 * * *" # 11:23 UTC, early morning in Philadelphia
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to move to, e.g. v202611220 (blank: the newest)"
+        required: false
+        default: ""
+      open_pr:
+        description: "Open or update the pull request (untick for a dry run that only builds)"
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - "pipelines/septa_gtfs_update/**"
+      - ".github/workflows/septa-gtfs-update.yml"
+
+# Read-only by default. Only the pull-request job below gets more, and only what it needs.
+permissions:
+  contents: read
+
+# One run at a time, so two runs never push the update branch at once.
+concurrency:
+  group: septa-gtfs-update-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+env:
+  BRANCH: automation/septa-gtfs-update
+
+jobs:
+  build:
+    # Downloads the feeds and runs the builds with a read-only token. It does not push anything:
+    # it hands the result to the next job as a patch.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      bump: ${{ steps.check.outputs.bump }}
+      proceed: ${{ steps.check.outputs.proceed }}
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipelines/septa_gtfs_update/requirements.txt
+
+      - name: Look for a newer release and refresh the release list
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # read-only; raises the API rate limit for the releases list
+          INPUT_TAG: ${{ inputs.tag }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          MANIFEST: datasets/septa-region/septa-gtfs-releases/septa-gtfs-releases.csv
+        run: |
+          set -euo pipefail
+          u=pipelines/septa_gtfs_update/update.py
+          pinned=$(python "$u" pinned)
+          tag="${INPUT_TAG:-$(python "$u" latest)}"
+          if [[ ! "$tag" =~ ^v[0-9]{9}$ ]]; then
+            echo "::error::not a SEPTA GTFS tag: $tag"; exit 1
+          fi
+          python pipelines/septa_gtfs_update/manifest.py "$MANIFEST"
+          bump=false; [[ "$tag" > "$pinned" ]] && bump=true
+          manifest_changed=false; git diff --quiet -- "$MANIFEST" || manifest_changed=true
+          target=$pinned; [[ "$bump" == true ]] && target=$tag
+          echo "Pinned: $pinned. Newest: $tag. Release list changed: $manifest_changed." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "tag=$target" >> "$GITHUB_OUTPUT"
+          echo "bump=$bump" >> "$GITHUB_OUTPUT"
+          if [[ "$bump" == false && "$manifest_changed" == false ]]; then
+            echo "Nothing new." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # On the daily run, stop if the update branch already proposes exactly this: the same
+          # release and the same release list.
+          if [[ "$EVENT" == "schedule" ]]; then
+            raw() { gh api "repos/$REPO/contents/$1?ref=$BRANCH" -H "Accept: application/vnd.github.raw" 2>/dev/null || true; }
+            proposed=$(raw pipelines/septa_accelerate_stations/build.py | sed -n 's/^GTFS_TAG = "\(v[0-9]*\)"$/\1/p')
+            if [[ "$proposed" == "$target" ]] && raw "$MANIFEST" | cmp -s - "$MANIFEST"; then
+              echo "$BRANCH already proposes this." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "proceed=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
+          echo "proceed=true" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/gtfs-update"
+          git show "HEAD:$MANIFEST" > "$RUNNER_TEMP/manifest-before.csv" 2>/dev/null || : > "$RUNNER_TEMP/manifest-before.csv"
+          python pipelines/septa_gtfs_update/manifest.py diff "$RUNNER_TEMP/manifest-before.csv" "$MANIFEST" \
+            > "$RUNNER_TEMP/gtfs-update/manifest-changes.md"
+
+      - name: Install packages
+        if: steps.check.outputs.bump == 'true' && steps.check.outputs.proceed == 'true'
+        run: pip install -r pipelines/septa_gtfs_update/requirements.txt
+
+      - name: Move to the new release and rebuild
+        if: steps.check.outputs.bump == 'true' && steps.check.outputs.proceed == 'true'
+        env:
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/gtfs-update"
+          python pipelines/septa_gtfs_update/update.py apply "$TAG" "$RUNNER_TEMP/cache" | tee "$out/summary.json"
+          bash pipelines/septa_gtfs_update/rebuild.sh "$RUNNER_TEMP/cache" 2>&1 | tee "$out/build.log"
+
+      - name: Make the patch
+        if: steps.check.outputs.proceed == 'true'
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/gtfs-update"
+          git diff --binary > "$out/changes.patch"
+          git diff --stat > "$out/diffstat.txt"
+          { echo '### Files changed'; echo '```'; cat "$out/diffstat.txt"; echo '```';
+            echo '### Release list'; cat "$out/manifest-changes.md"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the patch, diffstat and build log
+        if: steps.check.outputs.proceed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gtfs-update
+          path: ${{ runner.temp }}/gtfs-update/
+          retention-days: 30
+
+  pull-request:
+    # Only on main (the daily run, or a run by hand without "dry run"), never on pull requests.
+    needs: build
+    if: >-
+      needs.build.outputs.proceed == 'true' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.open_pr))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # This job runs no project code: it applies the patch from the build job, commits it to the
+    # automation/septa-gtfs-update branch and opens or updates a pull request.
+    permissions:
+      contents: write # to push the automation/septa-gtfs-update branch (it never pushes to main)
+      pull-requests: write # to open the pull request, or update its title and description
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Get the patch
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gtfs-update
+          path: ${{ runner.temp }}/gtfs-update
+
+      - name: Commit, push the branch and open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          BUMP: ${{ needs.build.outputs.bump }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$BRANCH" != "main" ]] || { echo "::error::refusing to push to main"; exit 1; }
+          in="$RUNNER_TEMP/gtfs-update"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Don't overwrite fixes a person pushed to an open update pull request: leave a comment
+          # instead. A branch with no open pull request (merged or closed) is simply replaced.
+          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          people=""
+          if [[ -n "$pr" ]] && git fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" 2>/dev/null; then
+            people=$(git log "origin/main..origin/$BRANCH" --format='%ae' \
+                     | grep -v '^41898282+github-actions\[bot\]@users.noreply.github.com$' || true)
+          fi
+          if [[ -n "$people" ]]; then
+            msg="SEPTA's releases changed (newest wanted: $TAG), but $BRANCH has commits from people, so this run did not replace it. Merge or close this pull request and the next daily run will propose the change. Run: $RUN_URL"
+            if [[ -n "$pr" ]]; then gh pr comment "$pr" --body "$msg"; else echo "::warning::$msg"; fi
+            exit 0
+          fi
+
+          git checkout -B "$BRANCH"
+          git apply --index "$in/changes.patch"
+          if [[ "$BUMP" == true ]]; then
+            old=$(jq -r .old_tag "$in/summary.json")
+            title="Move SEPTA GTFS-based datasets to $TAG"
+            git commit -q -m "$title" -m "Automated by .github/workflows/septa-gtfs-update.yml from $old. Run: $RUN_URL"
+          else
+            title="SEPTA GTFS release list changed"
+            git commit -q -m "$title" -m "Automated by .github/workflows/septa-gtfs-update.yml. Run: $RUN_URL"
+          fi
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+
+          body="$RUNNER_TEMP/body.md"
+          if [[ "$BUMP" == true ]]; then
+            s() { jq -r ".$1" "$in/summary.json"; }
+            cat > "$body" <<EOF
+          SEPTA published GTFS release [\`$TAG\`](https://github.com/septadev/GTFS/releases/tag/$TAG) (schedule starting $(s new_start)). This moves the SEPTA bus routes and Accelerate datasets to it from \`$(s old_tag)\` and reruns every build that reads GTFS (\`pipelines/septa_gtfs_update/rebuild.sh\`).
+
+          - **Measured days** for bus frequency: $(s new_days) (were $(s old_days)). Picked by the rule in \`pipelines/septa_gtfs_update/update.py\`: the first week from the start date in which no day has a service removal in the feed.
+          - **Builds** ran on GitHub Actions: [run log]($RUN_URL). The patch and build log are in the run's \`gtfs-update\` artifact.
+
+          ### Release list (\`datasets/septa-region/septa-gtfs-releases/\`)
+          $(cat "$in/manifest-changes.md")
+
+          ### Files changed
+          \`\`\`
+          $(cat "$in/diffstat.txt")
+          \`\`\`
+
+          ### Before merging, a person should check
+          - [ ] The measured days are ordinary days. If not, change \`DAYS\` in \`pipelines/septa_bus_routes/build.py\` (and its docstring and the dataset README) and rerun.
+          - [ ] Counts written in prose still match the data: \`datasets/septa-region/septa-bus-routes/README.md\` (service kinds, routes with no trips, blank headways, frequent routes) and the docstring of \`pipelines/septa_bus_routes/build.py\`; the Accelerate dataset README.
+          - [ ] Hand-entered rules still hold for the new feed: \`NOT_BUS\` in \`septa_bus_routes/build.py\`; \`RULES\`, \`METRO\` and \`ELEVENTH_ST\` in \`septa_accelerate_stations/build.py\`.
+          - [ ] The ACC-011 and ACC-028 notes in \`septa_accelerate_stations/build_plan_projects.py\` were checked against an earlier release and still name it. Recheck those routes and update the notes.
+          - [ ] Changes not caused by the schedule (the builds also refetch district maps and read other datasets in this repo) are expected.
+          - [ ] Update the "built" date in the bus routes README.
+
+          Opened automatically by \`.github/workflows/septa-gtfs-update.yml\`. Push fixes to this branch as needed; the workflow will not overwrite commits made by people.
+          EOF
+          else
+            cat > "$body" <<EOF
+          SEPTA's list of GTFS releases changed, but there is no release newer than the one the datasets use (\`$TAG\`), so nothing was rebuilt. This updates \`datasets/septa-region/septa-gtfs-releases/septa-gtfs-releases.csv\`:
+
+          $(cat "$in/manifest-changes.md")
+
+          A **re-uploaded** or **removed** release matters if any dataset or analysis in this repo cites it: its numbers were built from a file SEPTA has since replaced or withdrawn. Check those before merging. Run: [log]($RUN_URL).
+
+          Opened automatically by \`.github/workflows/septa-gtfs-update.yml\`.
+          EOF
+          fi
+
+          if [[ -n "$pr" ]]; then
+            gh pr edit "$pr" --title "$title" --body-file "$body"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$body"
+          fi
