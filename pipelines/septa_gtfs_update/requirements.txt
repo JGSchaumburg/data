@@ -1,0 +1,8 @@
+# For the GTFS-based builds (septa_accelerate_stations, septa_bus_routes). Pinned so scheduled runs
+# don't change results just because a package did. update.py itself needs only the standard library.
+geopandas==1.2.1
+shapely==2.2.0
+pyogrio==0.13.0
+pandas==3.1.2
+numpy==2.5.5
+pyproj==3.8.0
