@@ -89,8 +89,8 @@ NOTES = {  # corrections or context found while checking
     "ACC-034": "Jeff's file says the pairing of endpoints into the three S Lines is not given; the Regional Rail Master Plan gives it (S1 Airport-Norristown, S2 Chestnut Hill East-Wawa, S3 Paoli-Fox Chase).",
     "ACC-036": "The FY27 capital budget still carries City Hall & 15th Street Stations ($216.66M).",
     "ACC-037": "The FY27 capital budget still carries City Hall & 15th Street Stations ($216.66M).",
-    "ACC-011": "GTFS v202611010 Route 76 runs Rising Sun-Olney to Columbus Commons.",
-    "ACC-028": "GTFS v202611010 Route 47 runs Whitman Plaza to 5th-Godfrey.",
+    "ACC-011": "GTFS v202611010 and v202611220: Route 76 runs Rising Sun-Olney to Columbus Commons.",
+    "ACC-028": "GTFS v202611010 and v202611220: Route 47 runs Whitman Plaza to 5th-Godfrey.",
 }
 RELATED_FY27 = {
     "ACC-021": "Mainline–Schuylkill Bridges and Interlockings (30th Street Station to Suburban Station)",
