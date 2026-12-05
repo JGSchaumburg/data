@@ -169,7 +169,7 @@ Billing is not purely per tap: the current contract guarantees SEPTA at least $3
 
 On the school trip itself: an estimated 38,400 to 55,100 grade 7–12 public students and 6,400 to 11,300 grade 5–6 public students attend a school where transit plausibly helps; with non-public students, about 53,800 to 79,300 for grades 5–12. Inside 1.5 miles, transit rarely beats walking: a median 8 minutes either way in middle school catchments, and 20.5 minutes walking against 18 by transit in high school catchments. Most grade 7–12 students with a long school trip are already eligible today, since a 30-minute walk is about 1.5 miles.
 
-An interactive calculator is at [phillystudentfares.netlify.app/calculator](https://phillystudentfares.netlify.app/calculator).
+An interactive calculator is at [transit-forward-philly.github.io/data/student-pass-calculator](https://transit-forward-philly.github.io/data/student-pass-calculator/). Its source is in [`site/student-pass-calculator/`](../../../site/student-pass-calculator/).
 
 ## Known gaps and caveats
 
