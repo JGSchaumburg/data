@@ -1,14 +1,14 @@
 # SEPTA schedule history
 
-**One-line summary:** How much service SEPTA scheduled on every bus, trolley, Metro and Regional Rail route, for each of the 187 schedule versions in force from January 2019 to now, measured on one Wednesday, Saturday and Sunday each. One row per version per route, plus one row per version of network-wide counts.
+**One-line summary:** How much service SEPTA scheduled on every bus, trolley, Metro and Regional Rail route, for each of the 242 schedule versions in force from July 2015 to now, measured on one Wednesday, Saturday and Sunday each. One row per version per route, plus one row per version of network-wide counts.
 
 ## Source
 
-- **Original source:** SEPTA GTFS releases, [septadev/GTFS](https://github.com/septadev/GTFS/releases): the bus feed (`google_bus.zip`: bus, trackless trolley, trolley and Metro) and the rail feed (`google_rail.zip`: Regional Rail). Which releases exist, and the size and SHA-256 of each zip, come from [SEPTA GTFS releases](../septa-gtfs-releases/). The feeds themselves (about 20 MB each, 3.5 GB for this period) are not stored in this repo.
+- **Original source:** SEPTA GTFS releases, [septadev/GTFS](https://github.com/septadev/GTFS/releases): the bus feed (`google_bus.zip`: bus, trackless trolley, trolley and Metro) and the rail feed (`google_rail.zip`: Regional Rail). Which releases exist, and the size and SHA-256 of each zip, come from [SEPTA GTFS releases](../septa-gtfs-releases/). The feeds themselves (about 20 MB each, 4.5 GB for this period) are not stored in this repo.
 - **Frequent network:** SEPTA colors its weekday frequent routes red in GTFS (`route_color` EF3340), starting with the 2026 bus network redesign. See [SEPTA bus routes](../septa-bus-routes/) for SEPTA's definition.
-- **Pulled on:** 2026-12-05 (all versions from `v201901110` to `v202611220`)
+- **Pulled on:** 2026-12-05 (all versions from `v20150720` to `v202611220`)
 - **Geography:** SEPTA's bus, trackless trolley, trolley, Metro and Regional Rail routes
-- **Time period covered:** schedules starting 2019-01-11 through the version starting 2026-11-22
+- **Time period covered:** schedules starting 2015-07-20 (SEPTA's first release on GitHub) through the version starting 2026-11-22
 
 ## Processing
 
@@ -16,22 +16,22 @@ Script: [`pipelines/septa_schedule_history/build.py`](../../../pipelines/septa_s
 
 - **Versions.** SEPTA often reissues a schedule under a new tag with the same start date (`v202611220`, then perhaps `v202611221`). For each start date, the last reissue published is used, so each version here is the schedule SEPTA last published for that date. A version is in force from its start date to the day before the next one starts (`days_in_force`).
 - **Measured days.** Each version is measured on one Wednesday, Saturday and Sunday inside its own window, chosen so holidays and one-off changes are avoided where possible:
-  - `clean_week` (101 versions): the first Monday-to-Sunday week in the window in which neither feed removes service on any day (no `calendar_dates.txt` row with `exception_type` 2). This is the rule the [SEPTA bus routes](../septa-bus-routes/) dataset uses, so the newest version here matches it.
-  - `clean_day` (78): no such week fits, so each day is the first of its weekday in the window with no removal that day. The three days can come from different weeks.
+  - `clean_week` (147 versions): the first Monday-to-Sunday week in the window in which neither feed removes service on any day (no `calendar_dates.txt` row with `exception_type` 2). This is the rule the [SEPTA bus routes](../septa-bus-routes/) dataset uses, so the newest version here matches it.
+  - `clean_day` (87): no such week fits, so each day is the first of its weekday in the window with no removal that day. The three days can come from different weeks.
   - `first_day` (8): at least one weekday has no removal-free day in the window (some short reissues remove a little service every day), so that day is the first of its weekday in the window.
-  - A weekday that does not occur in the window at all is blank. That happens for the 21 versions in force under a week, often holiday patches; 144 versions were in force at least a week.
+  - A weekday that does not occur in the window at all is blank. That can only happen for the 49 versions in force under a week, often holiday patches; 193 versions were in force at least a week.
 - **Frequency.** Measured as in [SEPTA bus routes](../septa-bus-routes/): for each route and direction, the trips whose first departure is between 7:00 and 19:00; average headway is 720 minutes divided by those trips; maximum gap is the longest wait in that window, counting from 7:00 to the first trip and from the last trip to 19:00. Each value is for the less frequent direction. Only directions with at least two trips in the window count. Daily trips, first and last departure count every trip of the day, both directions.
 - **Routes.** Every route with at least one trip on a measured day, in both feeds. Routes listed in a feed with no trips on any measured day are left out.
-- **School routes.** Routes numbered 400 to 499 are SEPTA's school trippers and run on school days only. They are flagged in `school_route` and left out of the network bus counts, which would otherwise swing by about 26 routes between summer and the school year.
-- **Whitespace.** Many older feeds pad header names and values with spaces (the rail feed's calendar files from 2019 to 2025, some bus files in 2020). Both are stripped. Three versions have no `calendar_dates.txt` in one feed; that is read as no exceptions.
+- **School routes.** Routes numbered 400 to 499 are SEPTA's school trippers and run on school days only. They are flagged in `school_route` and left out of the network bus counts, which would otherwise swing by about 26 routes between summer and the school year. They first appear in the version starting 2022-12-12; earlier feeds have no routes numbered 400 to 499.
+- **Whitespace.** Many older feeds pad header names and values with spaces (the rail feed's calendar files from 2016 to 2025, some bus files in 2020). Both are stripped. Three versions have no `calendar_dates.txt` in one feed; that is read as no exceptions.
 - **Checked.** For `v202611220`, every Wednesday, Saturday and Sunday average headway and maximum gap, and the Frequent Red flag, match [SEPTA bus routes](../septa-bus-routes/) for all 149 routes with trips. Its 123 non-school bus routes are that dataset's 119 regular, 2 rail replacement and 2 overnight routes. Rerunning the script gives the same bytes.
 
 ## Files
 
 | File | Format | Description |
 |---|---|---|
-| `septa-schedule-route-history.csv` | CSV | One row per version per route with trips on a measured day, 28,193 rows. About 5.3 MB |
-| `septa-schedule-network-history.csv` | CSV | One row per version, 187 rows |
+| `septa-schedule-route-history.csv` | CSV | One row per version per route with trips on a measured day, 36,491 rows. About 6.9 MB |
+| `septa-schedule-network-history.csv` | CSV | One row per version, 242 rows |
 
 ## Columns
 
@@ -89,7 +89,8 @@ A count is blank, not zero, where its day was not measured or its feed has no ca
 - **A version is the last reissue for its start date.** SEPTA has also replaced zips under the same tag (see [SEPTA GTFS releases](../septa-gtfs-releases/)). Each zip used here matched the size and, where GitHub recorded one (from June 2025), the SHA-256 in that dataset on 2026-12-05. An earlier upload under the same tag may have differed.
 - **One day of each kind per version.** A schedule can differ between weekdays (Fridays especially) and the measured day may fall in a week with unusual service despite the rules above. `measured_rule` and the dates say what was measured.
 - **The measured window is 7:00 to 19:00,** narrower than SEPTA's Frequent Red definition (6 am to 9 pm), and an average headway can hide uneven spacing; check the maximum gap.
-- **Starts in 2019.** Feeds back to 2015 are available and are planned. See [SEPTA GTFS releases](../septa-gtfs-releases/) for the full list.
+- **No school routes before December 2022.** Feeds before `v202212120` list no routes numbered 400 to 499, so school trips before then, if published, are part of regular routes and counted in the bus columns. `school_routes_wed` is 0 for those versions.
+- **Starts in July 2015,** SEPTA's first GTFS release on GitHub. Three releases have no feed zip and are skipped; see [SEPTA GTFS releases](../septa-gtfs-releases/).
 
 ## License
 

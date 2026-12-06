@@ -1,7 +1,7 @@
 """SEPTA scheduled service by route for every schedule version since a start date.
 
 Usage:
-    python build.py ZIP_DIR [--since 2019-01-01] [--out OUTPUT_DIR] [--workers N] [--all]
+    python build.py ZIP_DIR [--since 2015-07-20] [--out OUTPUT_DIR] [--workers N] [--all]
 
 Source:   SEPTA GTFS releases (https://github.com/septadev/GTFS/releases). Which releases exist, and the
           size and SHA-256 of each zip, come from datasets/septa-region/septa-gtfs-releases/. For each
@@ -113,15 +113,17 @@ def zip_path(zip_dir, tag, asset, size):
 def read_feed(outer, kind):
     """A function returning the rows of one file of the bus or rail feed.
 
-    Older feeds pad headers and values with spaces (the rail feed's calendar files, 2019-2025; some bus
-    files in 2020), so both are stripped. A missing file (calendar_dates.txt in three versions) reads as
-    no rows."""
+    Older feeds pad headers and values with spaces (the rail feed's calendar files, 2016-2025; some bus
+    files in 2020), so both are stripped. A missing calendar_dates.txt (three versions) reads as no rows;
+    any other missing file stops the build."""
     inner = zipfile.ZipFile(io.BytesIO(outer.read(f"google_{kind}.zip")))
     names = set(inner.namelist())
 
     def rows(f):
         if f"{f}.txt" not in names:
-            return
+            if f == "calendar_dates":
+                return
+            raise SystemExit(f"{outer.filename}: google_{kind}.zip has no {f}.txt")
         reader = csv.reader(io.TextIOWrapper(inner.open(f"{f}.txt"), encoding="utf-8-sig"))
         header = [h.strip() for h in next(reader, [])]
         for r in reader:
@@ -293,7 +295,7 @@ def write(path, rows, cols):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("zip_dir")
-    ap.add_argument("--since", default="2019-01-01")
+    ap.add_argument("--since", default="2015-07-20")  # SEPTA's first release on GitHub
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--all", action="store_true", help="rebuild every version, not only new ones")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
