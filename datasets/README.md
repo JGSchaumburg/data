@@ -15,6 +15,8 @@ Cleaned, documented datasets. Each dataset gets its own folder with its data fil
 | [Regional Rail stations by district](septa-region/regional-rail-station-districts/) | Each station placed in its PA House and Senate district, with 2025–26 member and 2026 seat status | CSV | 2026-11-10 |
 | [SEPTA Accelerate: proposed service by station](septa-region/septa-accelerate-station-service/) | 231 Regional Rail and Metro stations with the frequency and accessibility the Accelerate plan proposes, in House, Senate and Council districts; trolley stops by district; a one-row-per-district summary | CSV | 2026-12-05 |
 | [DVRPC long-range plan: SEPTA projects and costs](septa-region/dvrpc-lrp-septa-projects/) | 84 SEPTA projects in DVRPC's Connections 2050 update (39 funded, 45 unfunded) with scope and cost, revised by Amendment 1 | CSV | 2026-11-24 |
+| [SEPTA bus route changes, Aug 2026 redesign](septa-region/septa-bus-route-redesign-change/) | Trips before and after the redesign on a matched Wednesday, Saturday and Sunday for each bus route, with the route's 2026 frequency marking and Council districts | CSV | 2026-12-01 |
+| [SEPTA station accessibility project costs](septa-region/septa-station-accessibility-costs/) | 16 Regional Rail station projects with cost, scope features and year-by-year budget changes | CSV | 2026-12-01 |
 | [DVRPC FFY2027 TIP projects](septa-region/dvrpc-pa-tip-ffy2027/) | 407 draft PA TIP projects (70 transit) placed in House and Senate districts | CSV | 2026-11-10 |
 
 ## Philadelphia
@@ -23,6 +25,7 @@ Cleaned, documented datasets. Each dataset gets its own folder with its data fil
 |---|---|---|---|
 | [Student pass expansion](philadelphia/student-pass-expansion/) | Cost, enrollment, and utilization data behind SDP's $63.8M expansion estimate | CSV | 2026-11-10 |
 | [SEPTA Key Advantage partners: summary](philadelphia/septa-key-advantage-summary/) | Employer partners on SEPTA's Sept 2026 Key Advantage list by size cohort, sector and council district; no partner named | CSV | 2026-11-13 |
+| [Philadelphia City Council members](philadelphia/council-members/) | The 10 district and 7 at-large members, no party or titles | CSV | 2026-12-01 |
 
 ## Pennsylvania
 

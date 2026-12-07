@@ -1,0 +1,163 @@
+route,name_2026,in_2026_bus_routes_file,in_redesign_comparison,service_kind,septa_frequent_weekday,council_districts,wed_status,wed_trips_before,wed_trips_after,wed_trips_delta,sat_status,sat_trips_before,sat_trips_after,sat_trips_delta,sun_status,sun_trips_before,sun_trips_after,sun_trips_delta
+1,Parx Casino to 54th-City,true,true,regular,false,4; 5; 6; 7; 8; 9; 10,retained,54.0,54.0,0.0,retained,24.0,24.0,0.0,,,,
+2,20-Johnston to Pulaski-Hunting Park,true,true,regular,false,2; 5; 8,retained,127.0,127.0,0.0,retained,78.0,78.0,0.0,retained,78.0,78.0,0.0
+3,33rd-Cecil B. Moore to Frankford TC,true,true,regular,true,1; 4; 5; 6; 7,retained,171.0,171.0,0.0,retained,107.0,107.0,0.0,retained,101.0,101.0,0.0
+4,Broad-Pattison to Fern Rock TC,true,true,regular,false,1; 2; 5; 7; 8; 9,retained,101.0,73.0,-28.0,retained,88.0,68.0,-20.0,retained,74.0,62.0,-12.0
+5,2nd-Market to Frankford Transit Ctr,true,true,regular,false,1; 5; 6; 7,retained,96.0,96.0,0.0,retained,66.0,66.0,0.0,retained,66.0,66.0,0.0
+6,Cheltenham-Ogontz to Olney TC,true,true,regular,true,8; 9,retained,172.0,172.0,0.0,retained,132.0,122.0,-10.0,retained,110.0,98.0,-12.0
+7,Pier 70 to 33rd-Dauphin,true,true,regular,false,1; 2; 4; 5,retained,103.0,103.0,0.0,retained,84.0,84.0,0.0,retained,84.0,84.0,0.0
+8,Olney TC to Frankford TC,true,true,regular,false,7; 8; 9,retained,71.0,71.0,0.0,,,,,,,,
+9,4th-Walnut to Andorra,true,true,regular,false,1; 2; 3; 4; 5,retained,108.0,109.0,1.0,retained,75.0,75.0,0.0,retained,38.0,38.0,0.0
+12,Columbus-Dock to 50th-Woodland,true,true,regular,false,1; 2; 3; 5,retained,98.0,98.0,0.0,retained,64.0,64.0,0.0,retained,64.0,64.0,0.0
+14,FTC to Neshaminy/Oxford Valley,true,true,regular,false,6; 7; 10,retained,172.0,173.0,1.0,retained,125.0,125.0,0.0,retained,115.0,115.0,0.0
+16,City Hall to Cheltenham-Ogontz,true,true,regular,false,1; 2; 5; 8; 9,retained,107.0,107.0,0.0,retained,90.0,90.0,0.0,retained,76.0,76.0,0.0
+17,Front-Mkt to 20-Johnston,true,true,regular,true,1; 2; 5,retained,190.0,174.0,-16.0,retained,142.0,132.0,-10.0,retained,134.0,120.0,-14.0
+18,Fox Chase to Cedarbrook Plaza,true,true,regular,true,8; 9; 10,retained,196.0,196.0,0.0,retained,152.0,152.0,0.0,retained,116.0,116.0,0.0
+19,Torresdale Station to Frankford TC,true,true,regular,false,6; 7; 9; 10,retained,49.0,49.0,0.0,retained,24.0,24.0,0.0,,,,
+20,Philadelphia Mills to Frankford TC,true,true,regular,false,6; 7; 10,retained,151.0,151.0,0.0,retained,119.0,119.0,0.0,retained,102.0,102.0,0.0
+21,Columbus-Dock to 69th St TC,true,true,regular,true,1; 2; 3; 4; 5,retained,202.0,202.0,0.0,retained,136.0,136.0,0.0,retained,120.0,120.0,0.0
+22,Warminster/Willow Grove to Olney TC,true,true,regular,false,8; 9,retained,93.0,93.0,0.0,retained,69.0,69.0,0.0,retained,48.0,48.0,0.0
+23,11th Market to Chestnut Hill,true,true,regular,true,1; 5; 8,retained,225.0,225.0,0.0,retained,165.0,165.0,0.0,retained,133.0,133.0,0.0
+24,Southamptn/Rockldge to Frankford TC,true,true,regular,false,7; 9; 10,retained,72.0,72.0,0.0,retained,66.0,66.0,0.0,retained,64.0,64.0,0.0
+25,Frankford TC to 2nd-Spring Garden,true,true,regular,true,1; 5; 6; 7,retained,106.0,149.0,43.0,retained,66.0,106.0,40.0,retained,66.0,98.0,32.0
+26,Frankford TC to Chelten Av Station,true,true,regular,false,6; 7; 8; 9,retained,183.0,183.0,0.0,retained,90.0,90.0,0.0,retained,90.0,90.0,0.0
+27,Broad-Carpenter to Plymouth Meeting,true,true,regular,false,1; 2; 3; 4; 5,retained,120.0,120.0,0.0,retained,57.0,57.0,0.0,retained,39.0,39.0,0.0
+28,Fern Rock TC to Torresdale-Cottman,true,true,regular,false,6; 9; 10,retained,65.0,65.0,0.0,retained,26.0,26.0,0.0,retained,17.0,17.0,0.0
+29,Pier 70 to 33rd-Dickinson,true,true,regular,false,1; 2,retained,147.0,147.0,0.0,retained,98.0,98.0,0.0,retained,76.0,76.0,0.0
+30,Gray 30th St Station to 69th St TC,true,true,regular,false,3; 4,retained,59.0,59.0,0.0,retained,42.0,42.0,0.0,retained,42.0,42.0,0.0
+31,City Hall to 76th-City,true,true,regular,false,1; 2; 3; 4; 5,retained,88.0,88.0,0.0,retained,60.0,60.0,0.0,retained,46.0,46.0,0.0
+32,Broad-Carpenter to Ridge-Lyceum,true,true,regular,false,1; 2; 4; 5,retained,122.0,96.0,-26.0,retained,81.0,62.0,-19.0,retained,58.0,54.0,-4.0
+33,5th-Market to 23rd-Venango,true,true,regular,true,1; 5; 8,retained,185.0,185.0,0.0,retained,164.0,164.0,0.0,retained,156.0,156.0,0.0
+35,,false,true,,,,removed,17.0,0.0,-17.0,removed,14.0,0.0,-14.0,removed,14.0,0.0,-14.0
+37,Chester Transit Ctr to Broad-Snyder,true,true,regular,false,2; 3,retained,107.0,107.0,0.0,retained,83.0,83.0,0.0,retained,83.0,83.0,0.0
+38,5th-Market to Wissahickon TC,true,true,regular,false,1; 2; 3; 4; 5,retained,93.0,93.0,0.0,retained,64.0,64.0,0.0,retained,46.0,46.0,0.0
+39,Richmond-Cumberland to 33rd-Dauphin,true,true,regular,false,1; 4; 5; 7,retained,92.0,70.0,-22.0,retained,60.0,63.0,3.0,retained,60.0,56.0,-4.0
+40,2nd-Lombard to Conshohocken-Monumnt,true,true,regular,false,1; 2; 3; 4,retained,154.0,159.0,5.0,retained,80.0,78.0,-2.0,retained,78.0,76.0,-2.0
+41,Chelten-Wissahckn to Richmnd-Orthdx,true,true,regular,false,4; 6; 7; 8; 9,retained,76.0,76.0,0.0,retained,42.0,42.0,0.0,retained,42.0,42.0,0.0
+42,2nd-Spruce to 61st-Pine/Wycombe,true,true,regular,false,1; 2; 3; 5,retained,216.0,216.0,0.0,retained,152.0,152.0,0.0,retained,136.0,136.0,0.0
+43,Richmond-Cumberland to 50th-Parksde,true,true,regular,false,1; 3; 4; 5,retained,98.0,98.0,0.0,retained,66.0,66.0,0.0,retained,54.0,54.0,0.0
+44,Front-Market to Ardmore,true,true,regular,false,1; 2; 3; 4; 5,retained,104.0,64.0,-40.0,retained,45.0,34.0,-11.0,retained,45.0,32.0,-13.0
+45,Navy Yard/Brd-Oregon to 12th-Vine,true,true,regular,false,1; 2,retained,199.0,164.0,-35.0,retained,155.0,127.0,-28.0,retained,124.0,121.0,-3.0
+46,58th-Baltimore to 63rd-Malvern,true,true,regular,true,3; 4,retained,155.0,142.0,-13.0,retained,104.0,116.0,12.0,retained,80.0,92.0,12.0
+47,Whitman Plaza to 5th-Godfrey,true,true,regular,true,1; 5; 7; 8; 9,retained,221.0,238.0,17.0,retained,153.0,144.0,-9.0,retained,125.0,135.0,10.0
+48,Front-Market to 27th-Allegheny,true,true,regular,true,1; 4; 5,retained,150.0,150.0,0.0,retained,134.0,134.0,0.0,retained,110.0,110.0,0.0
+49,33rd-Dauphin to 40th-Baltimore,true,true,regular,false,2; 3; 4; 5,retained,112.0,93.0,-19.0,retained,89.0,62.0,-27.0,retained,89.0,56.0,-33.0
+50,Parx to Frankford Transit Center,true,true,regular,false,6; 7; 10,retained,66.0,66.0,0.0,retained,59.0,59.0,0.0,retained,56.0,56.0,0.0
+51,Plymth Mtg/Chestnt Hill to Olney TC,true,true,regular,true,4; 8; 9,retained,187.0,187.0,0.0,retained,113.0,113.0,0.0,retained,103.0,103.0,0.0
+52,49th-Woodlnd to Wiss TC/Parksd Lp,true,true,regular,true,3; 4,retained,223.0,223.0,0.0,retained,200.0,200.0,0.0,retained,176.0,176.0,0.0
+53,Emlen-Carpenter to Rich-Westmorland,true,true,regular,false,5; 6; 7; 8,retained,86.0,91.0,5.0,retained,72.0,69.0,-3.0,retained,72.0,61.0,-11.0
+54,Richmond-Cambria to 33rd-Dauphin,true,true,regular,false,1; 4; 5; 7; 8,retained,137.0,130.0,-7.0,retained,108.0,102.0,-6.0,retained,78.0,72.0,-6.0
+55,Doylestown/Willow Grove to Olney TC,true,true,regular,false,8; 9,retained,120.0,120.0,0.0,retained,98.0,98.0,0.0,retained,73.0,73.0,0.0
+56,23rd-Venango to Torresdale-Cottman,true,true,regular,true,4; 5; 6; 7; 8,retained,194.0,194.0,0.0,retained,116.0,116.0,0.0,retained,90.0,90.0,0.0
+57,WhitmnPlz to RisngSun-Olney/FernRck,true,true,regular,true,1; 5; 7; 8; 9,retained,165.0,158.0,-7.0,retained,104.0,118.0,14.0,retained,102.0,102.0,0.0
+58,Neshaminy/Somerton to Frankford TC,true,true,regular,true,6; 7; 10,retained,170.0,170.0,0.0,retained,129.0,129.0,0.0,retained,98.0,98.0,0.0
+59,Castor-Bustleton to Arrott TC,true,false,regular,false,7; 9; 10,,,,,,,,,,,,
+60,Wiss TC/35-Algny to Rich-Westmrlnd,true,true,regular,true,1; 4; 5; 6; 7; 8,retained,197.0,227.0,30.0,retained,128.0,152.0,24.0,retained,116.0,136.0,20.0
+61,9th-Market to Manayunk,true,true,regular,false,1; 4; 5,retained,124.0,119.0,-5.0,retained,90.0,81.0,-9.0,retained,82.0,81.0,-1.0
+62,,false,true,,,,removed,8.0,0.0,-8.0,,,,,,,,
+63,Lanknau/Overbrk to ColCom/FdCtr,true,true,regular,true,1; 2; 3; 4,retained,212.0,212.0,0.0,retained,144.0,144.0,0.0,retained,107.0,107.0,0.0
+64,50th-Parkside to Pier 70,true,true,regular,true,1; 2; 3; 4,retained,121.0,139.0,18.0,retained,72.0,97.0,25.0,retained,67.0,84.0,17.0
+65,Germantown-Chelten to 69th St TC,true,true,regular,false,4; 8,retained,167.0,166.0,-1.0,retained,117.0,117.0,0.0,retained,95.0,95.0,0.0
+66,Frankford TC to Frankford-Knights,true,false,regular,true,6; 7; 10,,,,,,,,,,,,
+67,Phila Mills/Bustletn to Frankfrd TC,true,true,regular,false,7; 9; 10,retained,133.0,133.0,0.0,retained,77.0,77.0,0.0,retained,77.0,77.0,0.0
+68,Broad-Oregon to UPS/69th St TC,true,true,regular,false,1; 2,retained,82.0,82.0,0.0,retained,38.0,38.0,0.0,retained,33.0,33.0,0.0
+70,Frank-Grg/Torsdl-Cottmn to FernRock,true,true,regular,true,6; 9; 10,retained,174.0,174.0,0.0,retained,115.0,115.0,0.0,retained,95.0,95.0,0.0
+71,Broad-Erie to Cheltenham-Ogontz,true,true,regular,false,4; 5; 8; 9,retained,109.0,109.0,0.0,retained,89.0,89.0,0.0,retained,70.0,70.0,0.0
+72,Cedarbrook Plaza to Frankford Trans,true,true,regular,false,7; 9,added,0.0,66.0,66.0,added,0.0,61.0,61.0,added,0.0,53.0,53.0
+73,Frankford TC to Richmnd-Westmorelnd,true,true,regular,false,6; 7,retained,104.0,75.0,-29.0,retained,86.0,70.0,-16.0,retained,86.0,67.0,-19.0
+75,Wayne Junct to Arrott Transit Ctr,true,false,regular,false,7; 8,,,,,,,,,,,,
+76,Rising Sun-Olney to Columbus Comm,true,true,regular,false,1; 5; 7; 9,added,0.0,69.0,69.0,added,0.0,64.0,64.0,added,0.0,57.0,57.0
+77,Roosevelt-Cottman to Chestnut Hill,true,true,regular,false,6; 8; 9; 10,retained,26.0,26.0,0.0,retained,26.0,26.0,0.0,retained,18.0,18.0,0.0
+78,,false,true,,,,removed,2.0,0.0,-2.0,,,,,,,,
+79,Columbus Commons to 29th-Snyder or 40th-Market,true,true,regular,true,1; 2; 3,retained,165.0,176.0,11.0,retained,96.0,141.0,45.0,retained,80.0,130.0,50.0
+80,,false,true,,,,removed,7.0,0.0,-7.0,,,,,,,,
+81,Broad-Erie to Cheltenham-Ogntz,true,true,regular,false,4; 5; 8; 9,retained,107.0,107.0,0.0,retained,86.0,86.0,0.0,retained,67.0,67.0,0.0
+82,Wisshkn TC/Henry-Midvl to FrankfdTC,true,true,regular,true,4; 5; 7; 8; 9,retained,199.0,201.0,2.0,retained,138.0,138.0,0.0,retained,112.0,112.0,0.0
+84,Bustletn-CountyLn/PhilaMills to FTC,true,true,regular,false,6; 7; 10,retained,87.0,87.0,0.0,retained,38.0,38.0,0.0,retained,38.0,38.0,0.0
+88,Bethayres/Frankford-Gregg to FTC,true,true,regular,false,6; 7; 10,retained,77.0,77.0,0.0,retained,60.0,60.0,0.0,retained,50.0,50.0,0.0
+89,,false,true,,,,removed,76.0,0.0,-76.0,removed,36.0,0.0,-36.0,removed,36.0,0.0,-36.0
+90,Plymouth Mtng. to Norristown TC,true,true,regular,false,,retained,33.0,33.0,0.0,retained,31.0,31.0,0.0,,,,
+92,West Chester to King of Prussia,true,true,regular,false,,retained,24.0,24.0,0.0,retained,27.0,27.0,0.0,,,,
+93,Pottstown to Norristown Transit Ctr,true,true,regular,false,,retained,51.0,51.0,0.0,retained,36.0,36.0,0.0,retained,28.0,28.0,0.0
+94,Montgomery Mall to Chestnut Hill,true,true,regular,false,8,retained,31.0,31.0,0.0,retained,25.0,25.0,0.0,retained,8.0,8.0,0.0
+95,Gulph Mills to Willow Grove Mall,true,true,regular,false,,retained,29.0,29.0,0.0,retained,26.0,26.0,0.0,,,,
+96,Lansdale to Norristown Transit Ctr,true,true,regular,false,,retained,66.0,66.0,0.0,retained,36.0,36.0,0.0,retained,32.0,32.0,0.0
+97,Chestnut Hill to Norristown TC,true,true,regular,false,4; 8,retained,40.0,40.0,0.0,retained,36.0,36.0,0.0,retained,28.0,28.0,0.0
+98,Plymouth Mtng to Norristown TC,true,true,regular,false,,retained,60.0,60.0,0.0,retained,34.0,34.0,0.0,retained,20.0,20.0,0.0
+99,Phoenixville to Norristown TC,true,true,regular,false,,retained,62.0,62.0,0.0,retained,55.0,55.0,0.0,retained,33.0,33.0,0.0
+103,Ardmore to 69th St Transit Center,true,true,regular,false,4,retained,57.0,57.0,0.0,retained,35.0,35.0,0.0,retained,32.0,32.0,0.0
+104,West Chester U to 69th St TC,true,true,regular,false,,retained,109.0,109.0,0.0,retained,55.0,54.0,-1.0,retained,62.0,61.0,-1.0
+105,Paoli to 69th St Transit Center,true,true,regular,false,4,retained,53.0,71.0,18.0,retained,34.0,66.0,32.0,retained,34.0,37.0,3.0
+106,,false,true,,,,removed,38.0,0.0,-38.0,removed,24.0,0.0,-24.0,,,,
+107,Lawrence Park to 69th St TC,true,true,regular,false,,retained,47.0,47.0,0.0,retained,28.0,28.0,0.0,,,,
+108,UPS/Airport to 69th St Transit Ctr,true,true,regular,true,2,retained,159.0,159.0,0.0,retained,103.0,103.0,0.0,retained,86.0,86.0,0.0
+109,Chester Transit Ctr to 69th St TC,true,true,regular,false,,retained,119.0,119.0,0.0,retained,96.0,96.0,0.0,retained,72.0,72.0,0.0
+110,Penn State U to 69th St Transit Ctr,true,true,regular,false,,retained,76.0,77.0,1.0,retained,53.0,53.0,0.0,retained,29.0,29.0,0.0
+111,Chadds Ford to 69th St Transit Ctr,true,true,regular,false,,retained,64.0,64.0,0.0,retained,35.0,35.0,0.0,retained,32.0,32.0,0.0
+112,DCCC to 69th St Transit Center,true,true,regular,false,,retained,53.0,53.0,0.0,retained,22.0,22.0,0.0,,,,
+113,Claymont TC to 69th St Transit Ctr,true,true,regular,true,,retained,151.0,151.0,0.0,retained,110.0,110.0,0.0,retained,86.0,86.0,0.0
+114,Wawa Station to Darby Transit Ctr,true,true,regular,false,,retained,66.0,66.0,0.0,retained,35.0,35.0,0.0,retained,31.0,31.0,0.0
+115,DCCC/Darby Transit Ctr to Airport,true,true,regular,false,2,retained,47.0,47.0,0.0,retained,39.0,39.0,0.0,retained,39.0,39.0,0.0
+117,Penn State U to I-95 Industrial Pk,true,true,regular,false,,retained,67.0,67.0,0.0,retained,68.0,68.0,0.0,retained,34.0,34.0,0.0
+118,Newtown Square to Chester TC,true,true,regular,false,,retained,29.0,29.0,0.0,retained,24.0,24.0,0.0,,,,
+119,Cheyney U to Chester Transit Center,true,true,regular,false,,retained,36.0,36.0,0.0,retained,30.0,30.0,0.0,retained,30.0,30.0,0.0
+120,Cheyney U to 69th St Transit Center,true,true,regular,false,,retained,26.0,26.0,0.0,retained,14.0,14.0,0.0,retained,14.0,14.0,0.0
+123,King of Prussia to 69th St TC,true,true,regular,false,,retained,53.0,53.0,0.0,retained,56.0,56.0,0.0,retained,41.0,41.0,0.0
+124,Chesterbrook to 13th-Market,true,true,regular,false,1; 2; 3; 4; 5,retained,55.0,55.0,0.0,retained,57.0,57.0,0.0,retained,41.0,41.0,0.0
+125,Valley Forge to 13th-Market,true,true,regular,false,1; 2; 3; 4; 5,retained,64.0,64.0,0.0,retained,49.0,49.0,0.0,retained,46.0,46.0,0.0
+126,Lawrence Park via Manoa to 69th TC,true,true,regular,false,,retained,40.0,40.0,0.0,retained,26.0,26.0,0.0,retained,26.0,26.0,0.0
+127,Trenton Transit Ctr to OxfordValley,true,true,regular,false,,retained,26.0,26.0,0.0,retained,17.0,17.0,0.0,,,,
+128,Neshaminy to Oxford Valley Mall,true,true,regular,false,,retained,21.0,21.0,0.0,retained,16.0,16.0,0.0,,,,
+129,Frankford-Knights to Oxford Valley,true,true,regular,false,6; 10,retained,35.0,35.0,0.0,retained,32.0,32.0,0.0,retained,15.0,15.0,0.0
+130,BCCC to Frankford-Knights,true,true,regular,false,6; 10,retained,33.0,33.0,0.0,retained,29.0,29.0,0.0,retained,15.0,15.0,0.0
+131,Audubon to Norristown Transit Ctr,true,true,regular,false,,retained,46.0,46.0,0.0,retained,32.0,32.0,0.0,retained,32.0,32.0,0.0
+132,Telford to Montgomery Mall,true,true,regular,false,,retained,28.0,28.0,0.0,retained,24.0,24.0,0.0,retained,7.0,7.0,0.0
+133,Frankford-Knights to Bensalem,true,true,regular,false,6; 10,retained,11.0,11.0,0.0,retained,2.0,2.0,0.0,,,,
+135,West Chester TC to Coatesville,true,true,regular,false,,retained,31.0,31.0,0.0,retained,26.0,26.0,0.0,retained,26.0,26.0,0.0
+139,Limerick to King of Prussia,true,true,regular,false,,retained,32.0,32.0,0.0,retained,21.0,21.0,0.0,,,,
+150,Parx Casino to Plymouth Meeting,true,true,regular,false,,retained,11.0,10.0,-1.0,retained,8.0,8.0,0.0,,,,
+201,Ft Wash Office Ctr to Fort Wash Sta,true,true,regular,false,,retained,32.0,33.0,1.0,,,,,,,,
+204,Eagleview to Paoli Train Station,true,true,regular,false,,retained,23.0,24.0,1.0,retained,12.0,12.0,0.0,retained,10.0,10.0,0.0
+206,Commons at Great Vly to Paoli Sta,true,true,regular,false,,retained,15.0,15.0,0.0,,,,,,,,
+310,Horsham Loop,true,true,regular,false,,retained,35.0,35.0,0.0,retained,17.0,17.0,0.0,,,,
+409,59th-Baltimore to 84th-Crane,true,true,school,false,2; 3,retained,1.0,1.0,0.0,,,,,,,,
+411,74th-Elmwood to 46th-Ludlow,true,true,school,false,2; 3,retained,1.0,1.0,0.0,,,,,,,,
+415,46th-Ludlow to Passyunk-Elmwood,true,true,school,false,2; 3,retained,1.0,1.0,0.0,,,,,,,,
+426,Torresdale-Bridge to 10th-Lycoming,true,true,school,false,5; 7; 8; 9,retained,2.0,2.0,0.0,,,,,,,,
+428,Richmond-Venango to 10th-Lycomng,true,true,school,false,5; 6; 7,retained,2.0,2.0,0.0,,,,,,,,
+433,Castor-Cottman to 10th-Lycomng,true,true,school,false,5; 6; 7; 8; 9; 10,retained,2.0,2.0,0.0,,,,,,,,
+438,Germantown to Upper Roxborough,true,true,school,false,4; 8,retained,2.0,2.0,0.0,,,,,,,,
+439,Germantown to Roxborough,true,true,school,false,4; 8,retained,4.0,4.0,0.0,,,,,,,,
+441,Andorra/Roxborough to Broad-Vine,true,true,school,false,1; 3; 4; 5,retained,2.0,2.0,0.0,,,,,,,,
+442,Henry-Roberts to Barren Hill,true,true,school,false,4,retained,1.0,1.0,0.0,,,,,,,,
+445,Roxborough to Frankford Transit Ctr,true,true,school,false,4; 5; 7; 8,retained,1.0,1.0,0.0,,,,,,,,
+446,Henry-Cinnaminsn to Junipr-Commerce,true,true,school,false,4; 5,retained,3.0,3.0,0.0,,,,,,,,
+447,Frankford TC to Henry-Cinnaminson,true,true,school,false,4; 5; 7; 8; 9,retained,4.0,3.0,-1.0,,,,,,,,
+448,Broad-Vine to Upper Roxborough,true,true,school,false,4; 5,retained,2.0,2.0,0.0,,,,,,,,
+450,Frankford-Linden to Bustletn-Verree,true,true,school,false,6; 10,retained,2.0,2.0,0.0,,,,,,,,
+452,Academy-Medford to Bustleton-Verree,true,true,school,false,10,retained,2.0,2.0,0.0,,,,,,,,
+461,Bustleton-Verree to Academy-Chalfnt,true,true,school,false,10,retained,2.0,2.0,0.0,,,,,,,,
+462,Welsh-Bridal to Academy-Chalfont,true,true,school,false,6; 10,retained,2.0,2.0,0.0,,,,,,,,
+475,Bustltn-County Ln to Verree-Marchmn,true,true,school,false,10,retained,3.0,4.0,1.0,,,,,,,,
+476,Southamptn-Blvd to Verree-Marchman,true,true,school,false,10,retained,4.0,4.0,0.0,,,,,,,,
+477,Academy-Comly to Verree-Marchman,true,true,school,false,10,retained,4.0,4.0,0.0,,,,,,,,
+478,Welsh-Blvd to Verree-Marchman,true,true,school,false,6; 10,retained,5.0,5.0,0.0,,,,,,,,
+484,Holy Redmr Hosptl to Cottmn-Torrsdl,true,true,school,false,6; 10,retained,2.0,2.0,0.0,,,,,,,,
+490,Fox Chase Loop to Verree-Marchman,true,true,school,false,10,retained,2.0,2.0,0.0,,,,,,,,
+492,Bustletn-Rennard to Verree-Marchman,true,true,school,false,10,retained,9.0,9.0,0.0,,,,,,,,
+495,Southmptn-Worthngtn to 10th-Lycomng,true,true,school,false,5; 7; 9; 10,retained,2.0,2.0,0.0,,,,,,,,
+47M,,false,true,,,,removed,31.0,0.0,-31.0,removed,34.0,0.0,-34.0,removed,14.0,0.0,-14.0
+B1 OWL,Midnight-5am Service (Bus) for B1,true,true,overnight,false,1; 2; 5; 8; 9,retained,49.0,49.0,0.0,retained,42.0,42.0,0.0,retained,42.0,42.0,0.0
+BLVDDIR,Blvd Direct Neshaminy Mall to FTC,true,true,regular,false,6; 7; 10,retained,151.0,151.0,0.0,retained,139.0,139.0,0.0,retained,139.0,139.0,0.0
+D1 Bus,Route 101 Bus,true,false,rail replacement,false,,,,,,,,,,,,,
+D2 Bus,Route 102 Bus,true,false,rail replacement,false,,,,,,,,,,,,,
+FOX Bus,Fox Chase Shuttle Bus,true,false,no trips,false,,,,,,,,,,,,,
+K,Ridge-Midvale to Arrott Transit Ctr,true,true,regular,false,4; 7; 8; 9,retained,152.0,152.0,0.0,retained,106.0,106.0,0.0,retained,76.0,76.0,0.0
+L1 OWL,Midnight-5am Service (Bus) for L1,true,true,overnight,false,1; 3; 4; 5; 6; 7,retained,39.0,39.0,0.0,retained,39.0,39.0,0.0,retained,39.0,39.0,0.0
+LUCYGO,Gold Loop through University City,true,true,regular,false,3,retained,49.0,49.0,0.0,,,,,,,,
+LUCYGR,Green Loop through University City,true,true,regular,false,3,retained,43.0,43.0,0.0,,,,,,,,
+M1 Bus,NHSL Shuttle Bus,true,true,rail replacement,false,,added,0.0,126.0,126.0,added,0.0,108.0,108.0,added,0.0,80.0,80.0
+MANN,Mann Loop,true,false,no trips,false,,,,,,,,,,,,,
+NOR Bus,Manayunk/Norristown Shuttle Bus,true,false,rail replacement,false,,,,,,,,,,,,,
+T Bus,City Hall to 40th-Market,true,false,no trips,false,,,,,,,,,,,,,
+WTR Bus,West Trenton Shuttle Bus,true,false,no trips,false,,,,,,,,,,,,,
