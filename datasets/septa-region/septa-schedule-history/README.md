@@ -6,7 +6,7 @@
 
 - **Original source:** SEPTA GTFS releases, [septadev/GTFS](https://github.com/septadev/GTFS/releases): the bus feed (`google_bus.zip`: bus, trackless trolley, trolley and Metro) and the rail feed (`google_rail.zip`: Regional Rail). Which releases exist, and the size and SHA-256 of each zip, come from [SEPTA GTFS releases](../septa-gtfs-releases/). The feeds themselves (about 20 MB each, 4.5 GB for this period) are not stored in this repo.
 - **Frequent network:** SEPTA colors its weekday frequent routes red in GTFS (`route_color` EF3340), starting with the 2026 bus network redesign. See [SEPTA bus routes](../septa-bus-routes/) for SEPTA's definition.
-- **Pulled on:** 2026-12-05 (all versions from `v20150720` to `v202611220`)
+- **Pulled on:** 2026-12-05 (versions from `v201901110` to `v202611220`) and 2026-12-06 (versions from `v20150720` to `v201812161`)
 - **Geography:** SEPTA's bus, trackless trolley, trolley, Metro and Regional Rail routes
 - **Time period covered:** schedules starting 2015-07-20 (SEPTA's first release on GitHub) through the version starting 2026-11-22
 
@@ -86,11 +86,12 @@ A count is blank, not zero, where its day was not measured or its feed has no ca
 - **Route IDs and numbers changed in the 2026 bus redesign.** SEPTA renumbered and redrew routes when the redesign took effect (the first version with Frequent Red colors starts 2026-08-23). A route number before and after is not necessarily the same route. Compare networks, not route numbers, across that date.
 - **Trackless trolleys were typed as bus until mid-2023.** SEPTA gave Routes 59, 66 and 75 `route_type` 3 (bus) until `v202306281` (2023-06-28), and 11 (trackless trolley) from then on, so `mode` changes for them on that date. Both count as bus in the network columns.
 - **Some zips carry a rail feed that does not cover the version's start.** In `v202508242` and `v202401030` the rail calendars begin after the measured Wednesday, so Regional Rail is blank, not zero, for those versions.
-- **A version is the last reissue for its start date.** SEPTA has also replaced zips under the same tag (see [SEPTA GTFS releases](../septa-gtfs-releases/)). Each zip used here matched the size and, where GitHub recorded one (from June 2025), the SHA-256 in that dataset on 2026-12-05. An earlier upload under the same tag may have differed.
+- **A version is the last reissue for its start date.** SEPTA has also replaced zips under the same tag (see [SEPTA GTFS releases](../septa-gtfs-releases/)). Each zip used here matched the size and, where GitHub recorded one (from June 2025), the SHA-256 in that dataset when it was downloaded (2026-12-05 or 2026-12-06). An earlier upload under the same tag may have differed.
 - **One day of each kind per version.** A schedule can differ between weekdays (Fridays especially) and the measured day may fall in a week with unusual service despite the rules above. `measured_rule` and the dates say what was measured.
 - **The measured window is 7:00 to 19:00,** narrower than SEPTA's Frequent Red definition (6 am to 9 pm), and an average headway can hide uneven spacing; check the maximum gap.
 - **No school routes before December 2022.** Feeds before `v202212120` list no routes numbered 400 to 499, so school trips before then, if published, are part of regular routes and counted in the bus columns. `school_routes_wed` is 0 for those versions.
-- **Starts in July 2015,** SEPTA's first GTFS release on GitHub. Three releases have no feed zip and are skipped; see [SEPTA GTFS releases](../septa-gtfs-releases/).
+- **The Regional Rail schedule of 2017-05-28 to 2017-06-17 is missing.** SEPTA's release `v20170528` carries only a rail feed (`google_rail.zip`) and no full zip, so it is skipped. The previous version, `v20170423.1`, is then shown in force for 56 days, through 2017-06-17. Its values were measured on 2017-04-26 and describe that schedule, but the rail schedule SEPTA published for May 28 to June 17, 2017 is not in this dataset. This is the only schedule start date without a full feed.
+- **Starts in July 2015,** SEPTA's first GTFS release on GitHub. Three releases have no feed zip and are skipped; see [SEPTA GTFS releases](../septa-gtfs-releases/). Two of them (`v202011140`, `v202104181`) are reissues of a start date that has another reissue with a zip, which is used instead.
 
 ## License
 
