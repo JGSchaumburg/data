@@ -17,7 +17,7 @@ Districts with no station, route or project in the plan or on the unfunded list 
 | `data.js` | The numbers. Exported from the Capital Cut Map, not edited by hand. |
 | `logo.jpg` | Transit Forward Philadelphia logo, used on the one-pager. |
 
-## Where the numbers come from
+## Data sources
 
 `data.js` is a copy of the data inside the [Capital Cut Map](https://jgschaumburg.github.io/capital-cut-map/), with the map shapes left out. It was exported on the date in its `exported` field, and the pages match the map as of that date. One-pagers carry that date.
 
