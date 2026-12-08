@@ -142,6 +142,8 @@ function seatHolder(k, d) {
   if (m.up && !m.w) return `${t} ${m.n} (${m.p}); 2026 result not final`;
   return `${t} ${m.n} (${m.p})`;
 }
+// The Broad Street Line railcar project is line-wide, so it has no district; read its cost from the data.
+const BSL = P.find(p => /^Broad St\. Line \[B\] Railcar/.test(p.name));
 const listNames = (a, n) => a.length <= n + 1 ? a.join(", ") : `${a.slice(0, n).join(", ")} and ${a.length - n} more`;
 
 // Everything known about one district. L caps how long each list may run (the web page shows it all).
@@ -182,7 +184,7 @@ function facts(k, d, L = FULL) {
   const inPhl = k === "council" || cut.some(p => p.county === "Philadelphia") || where.includes("Philadelphia");
   const cutItems = cut.slice(0, L.cut).map(p => `${esc(p.name)}${p.status === "Descoped" ? " (cut back)" : ""}${p.ada ? " (accessibility)" : ""} <span class="amt">${fmtM(p.value)}</span>`);
   if (cut.length > L.cut) cutItems.push(`${cut.length - L.cut} more (see the map)`);
-  const sharedLine = `Riders here also share in ${fmt(sum(shared))} of regional programs on hold${inPhl ? `, plus the ${fmt(726.31)} Broad Street Line railcar replacement` : ""}.`;
+  const sharedLine = `Riders here also share in ${fmt(sum(shared))} of regional programs on hold${inPhl && BSL ? `, plus the ${fmt(BSL.value)} Broad Street Line railcar replacement` : ""}.`;
   return { brief: L.brief || 0, label: `${LABEL[k]} ${d}`, who: seatHolder(k, d), where, tiles, acc, cut, cutItems, sharedLine, stations: st.length };
 }
 const whereText = w => w.length ? `${w.join(", ")} ${w.length > 1 ? "counties" : "County"}` : "";
