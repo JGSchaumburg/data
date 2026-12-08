@@ -63,9 +63,11 @@ footer { margin-top: 28px; font-size: 16px; color: var(--fg-muted); }
 .op header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .op header img { width: 1.8in; height: auto; }
 .op header .date { font-size: 14pt; color: #55606d; text-align: right; }
+.op header .date a { color: #2f6db3; }
 .op h1 { font: 700 28pt/1.1 "Oswald", "Arial Narrow", Arial, sans-serif; margin: 0; color: #16202b; }
 .op .who { font-size: 15pt; font-weight: 600; margin-top: 4px; }
 .op .where { font-size: 14pt; color: #55606d; }
+.op .hold { font: 700 20pt/1.2 "Oswald", "Arial Narrow", Arial, sans-serif; color: #b23f2b; margin-top: 4px; }
 .op h2 { font: 600 18pt/1.2 "Oswald", "Arial Narrow", Arial, sans-serif; margin: 0 0 4px; padding-top: 10px; border-top: 3px solid #407ec9; color: #16202b; }
 .op h2.cut { border-top-color: #b23f2b; }
 .op .note { font-size: 14pt; color: #55606d; margin: 0 0 8px; }
@@ -194,22 +196,22 @@ const li = a => a.map(x => `<li>${x}</li>`).join("");
 const SOURCES = "Sources: SEPTA Accelerate (Sept. 2026), Regional Rail Master Plan (long-term train frequencies), FY2027 Unfunded List and capital budget, SEPTA schedule data, 2020 Census.";
 
 // ---------- the printable one-pager ----------
-const CAPS = [{ rr: 8, m: 6, bus: 14, pl: 3, cut: 5 }, { rr: 6, m: 4, bus: 10, pl: 2, cut: 4 }, { rr: 4, m: 3, bus: 8, pl: 1, cut: 3 }, { rr: 3, m: 2, bus: 6, pl: 0, cut: 3 }, { rr: 2, m: 2, bus: 4, pl: 0, cut: 2 }, { brief: 1, rr: 0, m: 0, bus: 4, pl: 0, cut: 2 }, { brief: 2, rr: 0, m: 0, bus: 0, pl: 0, cut: 1 }];
+const CAPS = [{ rr: 8, m: 6, bus: 14, pl: 3, cut: 5 }, { rr: 6, m: 4, bus: 10, pl: 2, cut: 4 }, { rr: 4, m: 3, bus: 8, pl: 1, cut: 3 }, { rr: 3, m: 2, bus: 6, pl: 0, cut: 3 }, { rr: 2, m: 2, bus: 4, pl: 0, cut: 2 }, { brief: 1, rr: 0, m: 0, bus: 4, pl: 0, cut: 2 }, { brief: 2, rr: 0, m: 0, bus: 0, pl: 0, cut: 1 }, { brief: 2, tight: 1, rr: 0, m: 0, bus: 0, pl: 0, cut: 1 }];
 function onePager(k, d, lv = 0) {
   const f = facts(k, d, CAPS[lv]);
   const link = `${MAP}#acc/${k}/${d}`;
   return `<article class="op">
     <div class="stripe"></div>
-    <header><img src="logo.jpg" width="600" height="294" alt="Transit Forward Philadelphia"><div class="date">Data as of ${esc(DATED)}</div></header>
-    <div><h1>${esc(f.label)}</h1>${f.who ? `<div class="who">${esc(f.who)}</div>` : ""}${f.where.length ? `<div class="where">${esc(whereText(f.where))}</div>` : ""}</div>
+    <header><img src="logo.jpg" width="600" height="294" alt="Transit Forward Philadelphia"><div class="date">By Transit Forward Philadelphia<br><a href="https://transitforwardphilly.org">transitforwardphilly.org</a><br>Data as of ${esc(DATED)}</div></header>
+    <div><h1>${esc(f.label)}</h1>${f.who ? `<div class="who">${esc(f.who)}</div>` : ""}${f.where.length ? `<div class="where">${esc(whereText(f.where))}</div>` : ""}${f.cut.length ? `<div class="hold">${fmt(sum(f.cut))} on hold here</div>` : ""}</div>
+    <section><h2 class="cut">On hold without new state funding</h2>
+      ${f.cut.length ? `<p class="note">${f.cut.length} project${f.cut.length > 1 ? "s" : ""} here SEPTA would delay or cut back:</p><ul>${li(f.cutItems)}</ul>` : `<p class="note">No project on the list is placed in this district.</p>`}
+      <p class="note" style="margin-top:6px">${esc(f.sharedLine)}</p>
+    </section>
     <section><h2>What SEPTA's Accelerate plan would bring</h2>
-      <p class="note">SEPTA's plan for faster, more frequent, accessible service. It is not funded yet.</p>
+      ${CAPS[lv].tight ? "" : `<p class="note">SEPTA's plan for faster, more frequent, accessible service. It is not funded yet.</p>`}
       ${f.tiles.length ? `<div class="tiles">${f.tiles.map(([n, t]) => `<div><b>${n}</b>${esc(t)}</div>`).join("")}</div>` : ""}
       ${f.acc.length ? `<ul>${li(f.acc)}</ul>` : `<p class="note">No station or route in this district is named in the plan.</p>`}
-    </section>
-    <section><h2 class="cut">On hold without new state funding</h2>
-      ${f.cut.length ? `<div class="tiles cut"><div><b>${fmt(sum(f.cut))}</b>in ${f.cut.length} project${f.cut.length > 1 ? "s" : ""} here SEPTA would delay or cut back</div></div><ul>${li(f.cutItems)}</ul>` : `<p class="note">No project on the list is placed in this district.</p>`}
-      <p class="note" style="margin-top:6px">${esc(f.sharedLine)}</p>
     </section>
     <footer>
       <div>Every station and project: <a href="${link}">${esc(link.replace("https://", ""))}</a></div>
