@@ -134,12 +134,13 @@ function countiesOf(k, d) {
   return [...c].filter(x => x && x !== "Out of state" && x !== "Multi-county").sort();
 }
 // Who holds the seat now. PA terms start December 1, so 2026 winners are seated.
+// A seat whose 2026 result isn't in the data gets no name rather than a possibly wrong one.
 function seatHolder(k, d) {
   if (k === "council") return COUNCILMEM[d] ? `Councilmember ${COUNCILMEM[d]}` : "";
   const m = (MEM[k] || {})[d]; if (!m || !m.n) return "";
   const t = k === "house" ? "Rep." : "Sen.";
-  if (m.up && m.w && !m.same) return `${t} ${m.w} (${m.wp}), elected 2026`;
-  if (m.up && !m.w) return `${t} ${m.n} (${m.p}); 2026 result not final`;
+  if (m.up && !m.w) return "Member: see palegis.us";
+  if (m.up && !m.same) return `${t} ${m.w} (${m.wp})`;
   return `${t} ${m.n} (${m.p})`;
 }
 // The Broad Street Line railcar project is line-wide, so it has no district; read its cost from the data.
