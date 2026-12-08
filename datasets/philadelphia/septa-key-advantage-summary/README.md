@@ -11,6 +11,8 @@
 
 The partner-level list is not republished here. These tables are built from it by [`aggregate_partners.py`](../../../pipelines/septa_key_advantage/aggregate_partners.py).
 
+The [Key Advantage Calculator](https://transit-forward-philly.github.io/data/key-advantage-calculator/) uses the size-cohort table.
+
 ## Processing
 
 - Four college student programs are dropped because they are not employers. That leaves **66 employer partners** and 60,260 members.
