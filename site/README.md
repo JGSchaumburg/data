@@ -10,6 +10,7 @@ Everything in this folder is served as-is. A workflow (`.github/workflows/pages.
 |---|---|
 | [`student-pass-calculator/`](student-pass-calculator/) | Models costs of different SEPTA student pass designs. Data behind it: [`datasets/philadelphia/student-pass-expansion/`](../datasets/philadelphia/student-pass-expansion/) |
 | [`key-advantage-calculator/`](key-advantage-calculator/) | Models the cost of covering a small employer's workers on SEPTA Key Advantage and who pays. Data behind it: [`datasets/philadelphia/septa-key-advantage-summary/`](../datasets/philadelphia/septa-key-advantage-summary/) |
+| [`district-pages/`](district-pages/) | A page per PA House, PA Senate and Philadelphia Council district with what SEPTA's Accelerate plan would bring, what is on hold, and a one-page PDF. Data behind it: see [`district-pages/README.md`](district-pages/README.md) |
 
 ## Adding a tool
 
