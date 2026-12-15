@@ -81,6 +81,8 @@ footer { margin-top: 28px; font-size: 16px; color: var(--fg-muted); }
 .op .amt { font-size: 14pt; white-space: nowrap; color: #16202b; }
 .op footer { margin-top: auto; padding-top: 10px; border-top: 1px solid #c9cfc6; font-size: 14pt; color: #55606d; display: grid; gap: 4px; }
 .op footer a { color: #2f6db3; }
+.op.tight { padding-top: 0.35in; padding-bottom: 0.35in; gap: 5px; }
+.op.tight .tiles { margin: 4px 0 6px; }
 @media print {
   @page { size: letter; margin: 0; }
   body { background: #fff !important; padding: 0 !important; }
@@ -153,7 +155,7 @@ const BSL = P.find(p => /^Broad St\. Line \[B\] Railcar/.test(p.name));
 const listNames = (a, n) => a.length <= n + 1 ? a.join(", ") : `${a.slice(0, n).join(", ")} and ${a.length - n} more`;
 
 // Everything known about one district. L caps how long each list may run (the web page shows it all).
-const FULL = { rr: 1e9, m: 1e9, bus: 1e9, pl: 1e9, cut: 1e9 };
+const FULL = { rr: 1e9, m: 1e9, bus: 1e9 };
 function facts(k, d, L = FULL) {
   const st = S.filter(x => x[k] === d), rr = st.filter(x => x.mode === "RR"), me = st.filter(x => x.mode !== "RR");
   const f15 = rr.filter(x => x.tier === 15), rb = st.filter(x => x.acc === false);
@@ -166,30 +168,38 @@ function facts(k, d, L = FULL) {
   if (st.length) tiles.push([st.length, `rail station${st.length === 1 ? "" : "s"} in the district`]);
   if (f15.length) tiles.push([f15.length, `would get trains every 15 min, all day`]);
   if (rb.length) tiles.push([rb.length, `station${rb.length === 1 ? "" : "s"} the plan would make accessible`]);
-  if (cov) tiles.push([pct(cov[2]), `of residents live near frequent transit${pct(cov[3]) !== pct(cov[2]) ? ` (${pct(cov[3])} with the plan)` : ""}`]);
+  if (cov) tiles.push([pct(cov[2]), L.tight >= 2 ? `of residents near frequent transit` : `of residents live near frequent transit${pct(cov[3]) !== pct(cov[2]) ? ` (${pct(cov[3])} with the plan)` : ""}`]);
   const acc = [];
   const nSt = n => `${n} station${n === 1 ? "" : "s"}`;
-  if (L.brief && rr.length) acc.push(`<b>Regional Rail:</b> ${nSt(rr.length)}${f15.length ? `, ${f15.length} with trains every 15 min all day` : ""}`);
-  else [15, 30, 60, 0].forEach(t => {
-    const n = rr.filter(x => x.tier === t).map(x => x.name);
-    if (n.length) acc.push(`<b>Regional Rail, ${t ? `every ${t} min${t === 15 ? " all day" : " or better"}` : "frequency not given"}:</b> ${esc(listNames(n, L.rr))}`);
-  });
-  ["L", "B", "M"].forEach(m => {
-    const n = me.filter(x => x.mode === m).map(x => x.name);
-    if (n.length) acc.push(`<b>${esc(MODEN[m])}, ${esc(MPROM[m])}:</b> ${L.brief ? nSt(n.length) : esc(listNames(n, L.m))}`);
-  });
-  if (tro.length) acc.push(`<b>Trolley route${tro.length > 1 ? "s" : ""} ${esc(tro.map(t => t.route).join(", "))}:</b> new accessible trolleys and stops`);
-  if (bus.length) acc.push(L.brief === 2 ? `<b>Frequent bus routes today:</b> ${bus.length}, every 15 minutes or better on weekdays`
-    : `<b>Frequent bus routes today:</b> ${esc(listNames(bus.map(b => b.r), L.bus))}, every 15 minutes or better on weekdays`);
+  if (L.tight >= 2) {
+    // station counts are in the tiles above; one line carries what else the plan brings here
+    const also = ["L", "B", "M"].map(m => [m, me.filter(x => x.mode === m).length]).filter(x => x[1]).map(([m, n]) => `${esc(MPROM[m])} at ${nSt(n)} on the ${esc(MODEN[m].split(", ")[1])}`);
+    if (tro.length) also.push(`new accessible trolleys on route${tro.length > 1 ? "s" : ""} ${esc(tro.map(t => t.route).join(", "))}`);
+    if (also.length) acc.push(`<b>Also in the plan:</b> ${also.join("; ")}`);
+    if (bus.length) acc.push(`<b>Frequent bus routes today:</b> ${bus.length}`);
+  } else {
+    if (L.brief && rr.length) acc.push(`<b>Regional Rail:</b> ${nSt(rr.length)}${f15.length ? `, ${f15.length} with trains every 15 min all day` : ""}`);
+    else [15, 30, 60, 0].forEach(t => {
+      const n = rr.filter(x => x.tier === t).map(x => x.name);
+      if (n.length) acc.push(`<b>Regional Rail, ${t ? `every ${t} min${t === 15 ? " all day" : " or better"}` : "frequency not given"}:</b> ${esc(listNames(n, L.rr))}`);
+    });
+    ["L", "B", "M"].forEach(m => {
+      const n = me.filter(x => x.mode === m).map(x => x.name);
+      if (n.length) acc.push(`<b>${esc(MODEN[m])}, ${esc(MPROM[m])}:</b> ${L.brief ? nSt(n.length) : esc(listNames(n, L.m))}`);
+    });
+    if (tro.length) acc.push(`<b>Trolley route${tro.length > 1 ? "s" : ""} ${esc(tro.map(t => t.route).join(", "))}:</b> new accessible trolleys and stops`);
+    if (bus.length) acc.push(L.brief === 2 ? `<b>Frequent bus routes today:</b> ${bus.length}, every 15 minutes or better on weekdays`
+      : `<b>Frequent bus routes today:</b> ${esc(listNames(bus.map(b => b.r), L.bus))}, every 15 minutes or better on weekdays`);
+  }
   // Two projects can share one cost line in the source (City Hall and 15th Street stations). Show the dollars once.
-  pl.slice(0, L.pl).forEach((x, i) => {
-    const again = x.c && pl.slice(0, i).some(y => y.c === x.c && y.cs === x.cs);
-    acc.push(`<b>${esc(x.n)}</b>${x.c ? (again ? ` (part of the same ${fmtM(x.c)})` : ` <span class="amt">${fmtM(x.c)}</span>`) : ""}`);
+  const plCost = (x, i) => x.c ? (pl.slice(0, i).some(y => y.c === x.c && y.cs === x.cs) ? "same" : fmtM(x.c)) : "";
+  if (L.inl && pl.length > 1) acc.push(`<b>Projects named in the plan:</b> ${pl.map((x, i) => { const c = plCost(x, i); return esc(x.n) + (c ? ` (${c === "same" ? `same ${fmtM(x.c)}` : c})` : ""); }).join("; ")}`);
+  else pl.forEach((x, i) => {
+    const c = plCost(x, i);
+    acc.push(`<b>${esc(x.n)}</b>${c ? (c === "same" ? ` (part of the same ${fmtM(x.c)})` : ` <span class="amt">${c}</span>`) : ""}`);
   });
-  if (pl.length > L.pl) acc.push(`${pl.length - L.pl} ${L.pl ? "more " : ""}project${pl.length - L.pl > 1 ? "s" : ""} named in the plan (see the map)`);
   const inPhl = k === "council" || cut.some(p => p.county === "Philadelphia") || where.includes("Philadelphia");
-  const cutItems = cut.slice(0, L.cut).map(p => `${esc(p.name)}${p.status === "Descoped" ? " (cut back)" : ""}${p.ada ? " (accessibility)" : ""} <span class="amt">${fmtM(p.value)}</span>`);
-  if (cut.length > L.cut) cutItems.push(`${cut.length - L.cut} more (see the map)`);
+  const cutItems = cut.map(p => `${esc(p.name)}${p.status === "Descoped" ? " (cut back)" : ""}${p.ada ? " (accessibility)" : ""} <span class="amt">${fmtM(p.value)}</span>`);
   const sharedLine = `Riders here also share in ${fmt(sum(shared))} of regional programs on hold${inPhl && BSL ? `, plus the ${fmt(BSL.value)} Broad Street Line railcar replacement` : ""}.`;
   return { brief: L.brief || 0, label: `${LABEL[k]} ${d}`, who: seatHolder(k, d), where, tiles, acc, cut, cutItems, sharedLine, stations: st.length };
 }
@@ -199,11 +209,13 @@ const li = a => a.map(x => `<li>${x}</li>`).join("");
 const SOURCES = "Sources: SEPTA Accelerate (Sept. 2026), Regional Rail Master Plan (long-term train frequencies), FY2027 Unfunded List and capital budget, SEPTA schedule data, 2020 Census.";
 
 // ---------- the printable one-pager ----------
-const CAPS = [{ rr: 8, m: 6, bus: 14, pl: 3, cut: 5 }, { rr: 6, m: 4, bus: 10, pl: 2, cut: 4 }, { rr: 4, m: 3, bus: 8, pl: 1, cut: 3 }, { rr: 3, m: 2, bus: 6, pl: 0, cut: 3 }, { rr: 2, m: 2, bus: 4, pl: 0, cut: 2 }, { brief: 1, rr: 0, m: 0, bus: 4, pl: 0, cut: 2 }, { brief: 2, rr: 0, m: 0, bus: 0, pl: 0, cut: 1 }, { brief: 2, tight: 1, rr: 0, m: 0, bus: 0, pl: 0, cut: 1 }];
+// Every project is always named. When a page runs long, station and route names give way first (shorter lists, then
+// counts), then the plan's projects share one line (inl), then the service lines merge and the footer shortens (tight).
+const CAPS = [{ rr: 8, m: 6, bus: 14 }, { rr: 6, m: 4, bus: 10 }, { rr: 4, m: 3, bus: 8 }, { rr: 3, m: 2, bus: 6 }, { rr: 2, m: 2, bus: 4 }, { brief: 1, bus: 4 }, { brief: 2 }, { brief: 2, inl: 1 }, { brief: 2, inl: 1, tight: 1 }, { brief: 2, inl: 1, tight: 2 }, { brief: 2, inl: 1, tight: 3 }];
 function onePager(k, d, lv = 0) {
   const f = facts(k, d, CAPS[lv]);
   const link = `${MAP}#acc/${k}/${d}`;
-  return `<article class="op">
+  return `<article class="op${CAPS[lv].tight === 3 ? " tight" : ""}">
     <div class="stripe"></div>
     <header><img src="logo.jpg" width="600" height="294" alt="Transit Forward Philadelphia"><div class="date">By Transit Forward Philadelphia<br><a href="https://transitforwardphilly.org">transitforwardphilly.org</a><br>Data as of ${esc(DATED)}</div></header>
     <div><h1>${esc(f.label)}</h1>${f.who ? `<div class="who">${esc(f.who)}</div>` : ""}${f.where.length ? `<div class="where">${esc(whereText(f.where))}</div>` : ""}${f.cut.length ? `<div class="hold">${fmt(sum(f.cut))} on hold here</div>` : ""}</div>
@@ -217,8 +229,8 @@ function onePager(k, d, lv = 0) {
       ${f.acc.length ? `<ul>${li(f.acc)}</ul>` : `<p class="note">No station or route in this district is named in the plan.</p>`}
     </section>
     <footer>
-      <div>Every station and project: <a href="${link}">${esc(link.replace("https://", ""))}</a></div>
-      <div>${f.brief ? SOURCES_SHORT : SOURCES}</div>
+      <div>${CAPS[lv].tight >= 2 ? "Every station, project and source" : "Every station and project"}: <a href="${link}">${esc(link.replace("https://", ""))}</a></div>
+      ${CAPS[lv].tight >= 2 ? "" : `<div>${f.brief ? SOURCES_SHORT : SOURCES}</div>`}
     </footer>
   </article>`;
 }
