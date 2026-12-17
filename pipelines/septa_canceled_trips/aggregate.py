@@ -43,6 +43,7 @@ MEMORY_LIMIT = os.environ.get("TFP_MEMORY_LIMIT", "3GB")
 THREADS = int(os.environ.get("TFP_THREADS", "2"))
 CANCELED = 3
 WINDOW_BEFORE_HOURS = 22
+UNTRACKED_ROUTES = ("L1", "B1", "B2", "B3")
 WINDOW_AFTER_HOURS = 2
 
 MODES = """
@@ -203,11 +204,13 @@ def main():
                count(*) FILTER (WHERE first_canceled IS NOT NULL AND status_at_start <> {CANCELED})
                    AS cancellations_reversed
         FROM '{trip_days}' GROUP BY ALL""")
-    # Routes SEPTA never lists in this feed (the L and B have no trip updates)
-    # would read as zero cancellations, so they are left out.
-    con.execute("""
-        DELETE FROM route_days WHERE route IN (
-            SELECT route FROM route_days GROUP BY route HAVING sum(trips_in_feed) = 0)""")
+    # The L and B have no real tracking in this feed: SEPTA lists only a few of
+    # their trips, as schedule placeholders, so "not canceled" would mean
+    # nothing for them. Routes the feed never lists are dropped for the same
+    # reason.
+    con.execute(f"""
+        DELETE FROM route_days WHERE route IN ({", ".join(f"'{r}'" for r in UNTRACKED_ROUTES)})
+           OR route IN (SELECT route FROM route_days GROUP BY route HAVING sum(trips_in_feed) = 0)""")
 
     day_type = """CASE dayofweek(service_date) WHEN 0 THEN 'sunday' WHEN 6 THEN 'saturday'
                   ELSE 'weekday' END"""

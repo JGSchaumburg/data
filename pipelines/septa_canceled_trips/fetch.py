@@ -61,16 +61,20 @@ def fetch_day(con, day, root):
         # The feed repeats each trip once per stop; keep one row per trip per poll.
         # Poll time comes from the file name (e.g. .../2026-12-10T00:00:13.588Z.pb):
         # files before mid-February have no fetch_timestamp column.
+        # A GROUP BY (not a window) so DuckDB can spill to disk on big days.
         con.execute(f"""
             CREATE OR REPLACE TEMP TABLE polled AS
-            SELECT DISTINCT
-                   timezone('UTC', strptime(regexp_extract(source_file, '([^/]+)\\.pb$', 1),
+            SELECT timezone('UTC', strptime(regexp_extract(source_file, '([^/]+)\\.pb$', 1),
                                             '%Y-%m-%dT%H:%M:%S.%gZ')) AS fetch_timestamp,
-                   start_date, trip_id, route_id, schedule_relationship
-            FROM read_parquet('{url}', hive_partitioning = false)
-            WHERE trip_id IS NOT NULL
-            QUALIFY row_number() OVER (PARTITION BY fetch_timestamp, trip_id
-                                       ORDER BY schedule_relationship DESC) = 1""")
+                   trip_id, start_date, route_id, schedule_relationship
+            FROM (
+                SELECT source_file, trip_id,
+                       max(schedule_relationship) AS schedule_relationship,
+                       any_value(start_date) AS start_date, any_value(route_id) AS route_id
+                FROM read_parquet('{url}', hive_partitioning = false)
+                WHERE trip_id IS NOT NULL
+                GROUP BY source_file, trip_id
+            )""")
     except duckdb.HTTPException as e:
         if "404" in str(e):
             return "not in archive"
