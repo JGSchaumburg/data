@@ -111,6 +111,7 @@ def main():
     con = duckdb.connect()
     con.execute(f"SET memory_limit = '{MEMORY_LIMIT}'")
     con.execute(f"SET threads = {THREADS}")
+    con.execute(f"SET temp_directory = '{root / 'duckdb_tmp'}'")
     con.execute("SET TimeZone = 'America/New_York'")
 
     files = sorted(date.fromisoformat(p.stem.split("=")[1]) for p in (root / "trips").glob("date=*.parquet"))
