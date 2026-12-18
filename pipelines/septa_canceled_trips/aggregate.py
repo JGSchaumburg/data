@@ -18,7 +18,8 @@ and left canceled trips listed for hours after they were due, so a canceled
 run from one day often lasts into the next day's window.
 
 A trip counts as canceled if its status 5 minutes after the scheduled start
-was canceled and the feed did not list it running later. Trips marked
+was canceled, the cancellation was still listed within 30 minutes of the
+start, and the feed did not list it running later. Trips marked
 canceled and then put back, before or after their start, are counted
 separately as "cancellations reversed", not as canceled. A trip the feed never
 listed is "not in feed", which is not the same as missed: it may have run
@@ -49,6 +50,9 @@ CANCELED = 3
 WINDOW_BEFORE_HOURS = 22
 UNTRACKED_ROUTES = ("L1", "B1", "B2", "B3")
 JUDGE_AFTER_MINUTES = 5
+STILL_LISTED_MINUTES = 30
+# A day with a longer gap in the archive than this undercounts cancellations.
+FULL_COVERAGE_GAP_MINUTES = 30
 RUN_GAP_MINUTES = 10
 WINDOW_AFTER_HOURS = 2
 
@@ -133,9 +137,9 @@ def main():
     con.executemany("INSERT INTO days VALUES (?)", [(d,) for d in days])
     service_calendar(con, gtfs, days)
 
-    # Every scheduled trip on every complete day, with its window. GTFS times
-    # count from noon minus 12 hours, which keeps them right on the days the
-    # clocks change.
+    # Every scheduled trip on every complete day, with its window. Times are
+    # read as Eastern clock time, which is how SEPTA's feed runs them on the
+    # nights the clocks change.
     con.execute(f"""
         CREATE TEMP TABLE scheduled_trips AS
         SELECT r.service_date, t.trip_id, t.feed_version, upper(t.route_short_name) AS route,
@@ -145,11 +149,10 @@ def main():
         FROM running r
         JOIN '{gtfs}/trips_index.parquet' t
           ON t.feed = 'bus' AND t.feed_version = r.feed_version AND t.service_id = r.service_id,
-        LATERAL (SELECT timezone('America/New_York', r.service_date::TIMESTAMP + INTERVAL 12 HOUR)
-                   - INTERVAL 12 HOUR
+        LATERAL (SELECT timezone('America/New_York', r.service_date::TIMESTAMP
                    + to_seconds(CAST(split_part(t.first_departure, ':', 1) AS INTEGER) * 3600
                                 + CAST(split_part(t.first_departure, ':', 2) AS INTEGER) * 60
-                                + CAST(split_part(t.first_departure, ':', 3) AS INTEGER))
+                                + CAST(split_part(t.first_departure, ':', 3) AS INTEGER)))
                    AS scheduled_start) s""")
 
     # fetch.py cuts segments at each archive file's edge; join the pieces back
@@ -202,6 +205,11 @@ def main():
                             arg_min(m.status, m.run_start)) AS status_at_start,
                    min(m.run_start) FILTER (WHERE m.status = {CANCELED} AND m.run_start <= {judge})
                        AS first_canceled,
+                   -- still listed as canceled within {STILL_LISTED_MINUTES} minutes of the start
+                   coalesce(bool_or(m.status = {CANCELED} AND m.run_start <= {judge}
+                                    AND m.run_end >= o.scheduled_start
+                                                     - INTERVAL {STILL_LISTED_MINUTES} MINUTE), false)
+                       AS canceled_near_start,
                    -- seen as a running trip after that, while it was still due
                    coalesce(bool_or(m.status <> {CANCELED} AND m.run_start > {judge}
                                     AND m.run_start <= o.win_end), false) AS listed_running_later
@@ -209,10 +217,12 @@ def main():
             LEFT JOIN matched m USING (service_date, trip_id)
             GROUP BY ALL
         ) TO '{trip_days}.tmp' (FORMAT parquet)""")
-    # Canceled: marked canceled just after its start and not seen running later.
+    # Canceled: marked canceled just after its start, still listed that way
+    # close to the start, and not seen running later.
     con.execute(f"""
         COPY (
-            SELECT *, status_at_start = {CANCELED} AND NOT listed_running_later AS canceled
+            SELECT *, coalesce(status_at_start = {CANCELED}, false) AND canceled_near_start
+                      AND NOT listed_running_later AS canceled
             FROM read_parquet('{trip_days}.tmp')
         ) TO '{trip_days}' (FORMAT parquet)""")
     Path(f"{trip_days}.tmp").unlink()
@@ -234,6 +244,21 @@ def main():
         FROM '{trip_days}' WHERE status_at_start = {CANCELED}""").fetchone()
     print(f"{ran:,} of {canceled:,} trips canceled at their start were listed running later "
           "(counted as reversed)")
+    lo, med, hi = con.execute(f"""
+        SELECT min(m), median(m), max(m) FROM (
+            SELECT min(epoch(r.run_start - t.scheduled_start)) / 60 AS m
+            FROM '{trip_days}' t JOIN matched r USING (service_date, trip_id)
+            WHERE t.status_at_start = {CANCELED} AND t.listed_running_later
+              AND r.status <> {CANCELED}
+              AND r.run_start > t.scheduled_start + INTERVAL {JUDGE_AFTER_MINUTES} MINUTE
+            GROUP BY t.service_date, t.trip_id)""").fetchone()
+    print(f"  listed running {lo:.0f} to {hi:.0f} minutes after the start, median {med:.0f}")
+    gone = con.execute(f"""
+        SELECT count(*) FROM '{trip_days}'
+        WHERE status_at_start = {CANCELED} AND NOT canceled_near_start
+          AND NOT listed_running_later""").fetchone()[0]
+    print(f"{gone:,} more had their cancellation drop out of the feed over "
+          f"{STILL_LISTED_MINUTES} minutes before the start (counted as reversed)")
     unmatched, seen = con.execute("""
         SELECT count(DISTINCT trip_id) FILTER (WHERE trip_id NOT IN (SELECT trip_id FROM matched)),
                count(DISTINCT trip_id)
@@ -315,6 +340,7 @@ def main():
         SELECT d.service_date, {day_type} AS day_type,
                coalesce(polls, 0) AS polls, coalesce(minutes_collected, 0) AS minutes_collected,
                coalesce(longest_gap_minutes, 1440) AS longest_gap_minutes,
+               coalesce(longest_gap_minutes, 1440) <= {FULL_COVERAGE_GAP_MINUTES} AS full_coverage,
                trips_scheduled, trips_in_feed, trips_canceled, cancellations_reversed
         FROM days d LEFT JOIN cov USING (service_date) LEFT JOIN trips USING (service_date)
         ORDER BY service_date""")

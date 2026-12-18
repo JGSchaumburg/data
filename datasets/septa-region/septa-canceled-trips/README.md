@@ -22,16 +22,17 @@ which describes the method in full:
 
 1. Every trip on the published schedule each day is checked against the feed.
 2. A trip counts as **canceled** if the feed had it marked canceled 5 minutes
-   after its scheduled start and never listed it running later. A trip marked
-   canceled and then put back is a **reversed cancellation**, counted
-   separately.
+   after its scheduled start, still listed it that way within 30 minutes of
+   the start, and never listed it running later. A trip marked canceled and
+   then put back, before or after its start, is a **reversed cancellation**,
+   counted separately.
 3. From 2026-10-08 the feed says which day each trip belongs to. Before that,
    the day comes from the schedule: each stretch of the feed's status for a
    trip goes to the day whose scheduled start it began within 22 hours
    before (or 2 hours after). From October on, that rule picks SEPTA's own day
-   for all 34,667 canceled trips.
+   for all 34,667 canceled runs of the feed's status.
 
-Over the year: 4,311,657 trips scheduled, 125,219 canceled (2.9%), 21,066
+Over the year: 4,311,657 trips scheduled, 122,205 canceled (2.8%), 22,803
 cancellations reversed. Leaving out the storm days below, 2.4%.
 
 ## Files
@@ -61,10 +62,11 @@ In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
 | `trips_in_feed` | integer | trips | Scheduled trips the feed listed at least once |
 | `trips_canceled` | integer | trips | Trips marked canceled at their scheduled start |
 | `pct_canceled` | number | percent | `trips_canceled` ÷ `trips_scheduled` × 100 |
-| `cancellations_reversed` | integer | trips | Trips marked canceled, then put back before their start |
+| `cancellations_reversed` | integer | trips | Trips marked canceled and then put back, before or after their start |
 | `polls` | integer | | Archive snapshots of the feed during the day (4 a.m. to 4 a.m.) |
 | `minutes_collected` | integer | minutes | Minutes of that window with at least one snapshot, out of 1,440 (1,380 or 1,500 when clocks change overnight) |
 | `longest_gap_minutes` | number | minutes | Longest stretch with no snapshot |
+| `full_coverage` | boolean | | `false` when the longest gap is over 30 minutes; those days undercount cancellations |
 
 ## Known gaps and caveats
 
@@ -74,16 +76,17 @@ In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
   untracked, so don't read it as missed.
 - **Storm days.** SEPTA suspended bus service for snow from the afternoon of
   2026-01-25 and the night of 2026-02-22, and brought routes back one by one
-  over the next day or two. Share of trips canceled: 1/25 39%, 1/26 42%, 1/27
-  23%, 2/22 11%, 2/23 61%. Leave these days out or call them out when
+  over the next day or two. Share of trips canceled: 1/25 37%, 1/26 39%, 1/27
+  23%, 2/22 10%, 2/23 59%. Leave these days out or call them out when
   comparing routes or months.
 - **No L or B trains.** SEPTA's feed lists only a few L and B trips, as
   schedule placeholders, so routes L1, B1, B2 and B3 are left out. The L1 OWL
   and B1 OWL buses are included. Regional Rail is in a separate feed and not
   covered yet.
-- **Archive gaps.** A few days have long stretches with no snapshots (e.g.
-  2026-10-21, 2026-09-11, 2026-05-29); see `coverage_by_day.csv`. A trip whose
-  start falls in a gap is judged by the last status seen before it.
+- **Archive gaps.** Four days have a gap of over 30 minutes in the archive:
+  2026-02-27, 05-29, 09-11 and 10-21 (`full_coverage` is `false`). Trips due
+  during a gap are often never seen, so those days undercount cancellations;
+  on 10/21 only 65% of trips are in the feed. Leave them out when comparing.
 - The archive is run by Jarvus. Issue #49's collector would give TFP its own
   copy.
 

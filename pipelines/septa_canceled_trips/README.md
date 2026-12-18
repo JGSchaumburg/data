@@ -58,23 +58,26 @@ each writes its own files. Late-2026 files are bigger: give each copy about
    SEPTA listed a running trip only once it had started, but left a canceled
    trip listed for hours after it was due, often into the next day's window.
 4. **Count.** A trip is canceled if the feed had it marked canceled 5 minutes
-   after its scheduled start and did not list it running later. A trip marked
+   after its scheduled start, still listed it that way within 30 minutes of
+   the start, and did not list it running later. A trip marked
    canceled and then put back, before or after its start, is a reversed
    cancellation, counted on its own. A scheduled trip the feed never listed is
    "not in feed", not "missed".
 
 ## Checks
 
-`aggregate.py` prints three checks:
+`aggregate.py` prints these checks:
 
 - From 2026-10-08, where the feed gives the day, the window rule alone picks
   the same day for 34,667 of 34,667 canceled runs.
-- 3,070 trips were marked canceled at their start but listed running 8 to 57
+- 3,070 trips were marked canceled at their start but listed running 5 to 113
   minutes later (median 23). They count as reversed, not canceled.
+- 3,020 more had their cancellation drop out of the feed over 30 minutes
+  before the start and never come back. They also count as reversed.
 - Of 157,638 trip_ids the feed listed, 5 matched no scheduled trip.
 
 Where the method switches on 2026-10-08 the rate doesn't jump: 2.9% of trips
-canceled in the two weeks before, 3.1% in the two weeks after.
+canceled in the two weeks before, 3.0% in the two weeks after.
 `validate.py` checks the three tables against each other.
 
 ## Known limits
@@ -93,4 +96,8 @@ canceled in the two weeks before, 3.1% in the two weeks after.
   half-finished.
 - Holidays get SEPTA's holiday schedule; only the `day_type` label calls them
   by their weekday.
-- Collection gaps in the archive are listed per day in `coverage_by_day.csv`.
+- Collection gaps in the archive are listed per day in `coverage_by_day.csv`;
+  `full_coverage` is `false` on days with a gap over 30 minutes.
+- On 2026-02-22 SEPTA issued two schedule versions; the feed used the earlier
+  one's trip IDs, the pipeline the later one's, so about 70 canceled runs that
+  day match no trip. It was a storm day.
