@@ -9,21 +9,25 @@ Run:      python ../septa_gtfs_archive/fetch.py 2025-12-20 2026-12-16
           python aggregate.py
 
 Every trip on the published schedule for a day gets a window from 22 hours
-before its scheduled start to 2 hours after. SEPTA lists a trip about 45
-minutes before it starts, posts most cancellations a few hours ahead, and
-drops the trip about an hour after it was due, so the window holds one day's
-trip and never overlaps the same trip_id on the next day. (Until mid-November
-2026 the feed gave no start_date, so the day has to come from the schedule.)
+before its scheduled start to 2 hours after. Each run of the feed's status for
+a trip_id (an unbroken stretch, canceled or scheduled) belongs to the day
+SEPTA's start_date names, which the feed carries from 2026-10-08, or before
+that to the trip whose window the run began in. Going by where a run began
+matters: until October SEPTA listed a running trip only once it had started,
+and left canceled trips listed for hours after they were due, so a canceled
+run from one day often lasts into the next day's window.
 
-A trip counts as canceled if the feed had it marked canceled at its scheduled
-start. Trips marked canceled and put back before then are counted separately
-as "cancellations reversed", not as canceled. A trip the feed never
+A trip counts as canceled if its status 5 minutes after the scheduled start
+was canceled and the feed did not list it running later. Trips marked
+canceled and then put back, before or after their start, are counted
+separately as "cancellations reversed", not as canceled. A trip the feed never
 listed is "not in feed", which is not the same as missed: it may have run
 untracked.
 
 Scheduled trips come from the GTFS version in force that day (the latest one
-that took effect on or before it), using its calendars. Holidays are counted
-as the weekday they fall on.
+that took effect on or before it), using its calendars, so holidays get
+SEPTA's holiday schedule. Only the day_type label calls a holiday by its
+weekday.
 
 A service day is summarized only when the archive has the files for the day
 before, the day and the day after.
@@ -44,6 +48,8 @@ THREADS = int(os.environ.get("TFP_THREADS", "2"))
 CANCELED = 3
 WINDOW_BEFORE_HOURS = 22
 UNTRACKED_ROUTES = ("L1", "B1", "B2", "B3")
+JUDGE_AFTER_MINUTES = 5
+RUN_GAP_MINUTES = 10
 WINDOW_AFTER_HOURS = 2
 
 MODES = """
@@ -127,7 +133,9 @@ def main():
     con.executemany("INSERT INTO days VALUES (?)", [(d,) for d in days])
     service_calendar(con, gtfs, days)
 
-    # Every scheduled trip on every complete day, with its window.
+    # Every scheduled trip on every complete day, with its window. GTFS times
+    # count from noon minus 12 hours, which keeps them right on the days the
+    # clocks change.
     con.execute(f"""
         CREATE TEMP TABLE scheduled_trips AS
         SELECT r.service_date, t.trip_id, t.feed_version, upper(t.route_short_name) AS route,
@@ -137,63 +145,101 @@ def main():
         FROM running r
         JOIN '{gtfs}/trips_index.parquet' t
           ON t.feed = 'bus' AND t.feed_version = r.feed_version AND t.service_id = r.service_id,
-        LATERAL (SELECT r.service_date::TIMESTAMPTZ
+        LATERAL (SELECT timezone('America/New_York', r.service_date::TIMESTAMP + INTERVAL 12 HOUR)
+                   - INTERVAL 12 HOUR
                    + to_seconds(CAST(split_part(t.first_departure, ':', 1) AS INTEGER) * 3600
                                 + CAST(split_part(t.first_departure, ':', 2) AS INTEGER) * 60
                                 + CAST(split_part(t.first_departure, ':', 3) AS INTEGER))
                    AS scheduled_start) s""")
+
+    # fetch.py cuts segments at each archive file's edge; join the pieces back
+    # into runs (same trip_id, status and start_date, no gap over the limit).
     con.execute(f"""
-        CREATE TEMP TABLE segments AS
-        SELECT * FROM read_parquet('{root}/trips/*.parquet')""")
-    # Each status segment belongs to the scheduled trip whose window it overlaps.
+        CREATE TEMP TABLE runs AS
+        WITH marked AS (
+            SELECT *, coalesce(
+                       date_diff('second', lag(seg_end) OVER w, seg_start) > {RUN_GAP_MINUTES * 60}
+                       OR lag(status) OVER w <> status
+                       OR lag(start_date_rt) OVER w IS DISTINCT FROM start_date_rt,
+                       true) AS new_run
+            FROM read_parquet('{root}/trips/*.parquet')
+            WINDOW w AS (PARTITION BY trip_id ORDER BY seg_start)
+        )
+        SELECT trip_id, status, start_date_rt, min(seg_start) AS run_start,
+               max(seg_end) AS run_end, sum(polls) AS polls
+        FROM (SELECT *, sum(new_run::INT) OVER (PARTITION BY trip_id ORDER BY seg_start) AS run
+              FROM marked)
+        GROUP BY trip_id, run, status, start_date_rt""")
+
+    # Each run belongs to one day's trip: the day SEPTA's start_date names
+    # (from 2026-10-08), or else the trip whose window the run began in.
+    # Using where the run began matters: until October, SEPTA left canceled
+    # trips listed for hours after they were due, and listed a running trip
+    # only once it had started.
+    con.execute("""
+        CREATE TEMP TABLE by_window AS
+        SELECT o.service_date, g.trip_id, g.run_start
+        FROM runs g JOIN scheduled_trips o
+          ON g.trip_id = o.trip_id AND g.run_start > o.win_start AND g.run_start <= o.win_end
+        QUALIFY row_number() OVER (PARTITION BY g.trip_id, g.run_start
+                                   ORDER BY abs(epoch(o.scheduled_start) - epoch(g.run_start))) = 1""")
     con.execute("""
         CREATE TEMP TABLE matched AS
-        SELECT o.service_date, o.trip_id, g.status, g.start_date_rt, g.polls,
-               greatest(g.seg_start, o.win_start) AS seg_start,
-               least(g.seg_end, o.win_end) AS seg_end
-        FROM segments g JOIN scheduled_trips o
-          ON g.trip_id = o.trip_id AND g.seg_start <= o.win_end AND g.seg_end >= o.win_start""")
+        SELECT coalesce(g.start_date_rt, w.service_date) AS service_date, g.*
+        FROM runs g LEFT JOIN by_window w USING (trip_id, run_start)
+        WHERE coalesce(g.start_date_rt, w.service_date) IS NOT NULL""")
 
     trip_days = root / "trip_days.parquet"
+    judge = f"o.scheduled_start + INTERVAL {JUDGE_AFTER_MINUTES} MINUTE"
     con.execute(f"""
         COPY (
             SELECT o.service_date, o.trip_id, o.feed_version, o.route, o.mode, o.direction_id,
                    o.scheduled_start,
                    count(m.trip_id) > 0 AS in_feed,
-                   -- status as of the scheduled start: the last segment that began by
-                   -- then, or failing that the first one after
-                   coalesce(arg_max(m.status, m.seg_start) FILTER (WHERE m.seg_start <= o.scheduled_start),
-                            arg_min(m.status, m.seg_start)) AS status_at_start,
-                   min(m.seg_start) FILTER (WHERE m.status = {CANCELED}
-                                              AND m.seg_start <= o.scheduled_start) AS first_canceled
+                   -- status a few minutes after the scheduled start: the last run
+                   -- that began by then, or failing that the first one after
+                   coalesce(arg_max(m.status, m.run_start) FILTER (WHERE m.run_start <= {judge}),
+                            arg_min(m.status, m.run_start)) AS status_at_start,
+                   min(m.run_start) FILTER (WHERE m.status = {CANCELED} AND m.run_start <= {judge})
+                       AS first_canceled,
+                   -- seen as a running trip after that, while it was still due
+                   coalesce(bool_or(m.status <> {CANCELED} AND m.run_start > {judge}
+                                    AND m.run_start <= o.win_end), false) AS listed_running_later
             FROM scheduled_trips o
             LEFT JOIN matched m USING (service_date, trip_id)
             GROUP BY ALL
+        ) TO '{trip_days}.tmp' (FORMAT parquet)""")
+    # Canceled: marked canceled just after its start and not seen running later.
+    con.execute(f"""
+        COPY (
+            SELECT *, status_at_start = {CANCELED} AND NOT listed_running_later AS canceled
+            FROM read_parquet('{trip_days}.tmp')
         ) TO '{trip_days}' (FORMAT parquet)""")
+    Path(f"{trip_days}.tmp").unlink()
 
-    # Check against SEPTA's own start_date, which the feed carries from
-    # mid-November 2026: the same status-at-start rule, using only polls whose
-    # start_date is that day, should give the same answer as the window.
+    # Checks. (1) From 2026-10-08 the feed names each trip's day: for canceled
+    # runs the window alone should pick the same day. (Scheduled trips are by
+    # then often listed more than 22 hours ahead, which is why the feed's own
+    # day is used from that date.) (2) How many trips were marked
+    # canceled at their start but turned up running later (these are counted
+    # as reversed, not canceled).
     agree, total = con.execute(f"""
-        WITH own AS (
-            SELECT g.start_date_rt AS service_date, g.trip_id,
-                   coalesce(arg_max(g.status, g.seg_start) FILTER (WHERE g.seg_start <= o.scheduled_start),
-                            arg_min(g.status, g.seg_start)) AS status_rt
-            FROM segments g JOIN scheduled_trips o
-              ON o.trip_id = g.trip_id AND o.service_date = g.start_date_rt
-            GROUP BY ALL
-        )
-        SELECT count(*) FILTER (WHERE (status_rt = {CANCELED}) = (status_at_start = {CANCELED})),
-               count(*)
-        FROM own JOIN '{trip_days}' USING (service_date, trip_id) WHERE in_feed""").fetchone()
+        SELECT count(*) FILTER (WHERE w.service_date = g.start_date_rt), count(*)
+        FROM runs g JOIN by_window w USING (trip_id, run_start)
+        WHERE g.start_date_rt IN (SELECT service_date FROM days) AND g.status = {CANCELED}""").fetchone()
     if total:
-        print(f"canceled or not: window agrees with SEPTA's start_date on {agree:,} of {total:,} trips")
+        print(f"window picks SEPTA's own day for {agree:,} of {total:,} canceled runs (Oct 8 on)")
+    ran, canceled = con.execute(f"""
+        SELECT count(*) FILTER (WHERE listed_running_later), count(*)
+        FROM '{trip_days}' WHERE status_at_start = {CANCELED}""").fetchone()
+    print(f"{ran:,} of {canceled:,} trips canceled at their start were listed running later "
+          "(counted as reversed)")
     unmatched, seen = con.execute("""
         SELECT count(DISTINCT trip_id) FILTER (WHERE trip_id NOT IN (SELECT trip_id FROM matched)),
                count(DISTINCT trip_id)
-        FROM segments
-        WHERE seg_start >= (SELECT min(win_start) FROM scheduled_trips) + INTERVAL 1 DAY
-          AND seg_end <= (SELECT max(scheduled_start) FROM scheduled_trips)""").fetchone()
+        FROM runs
+        WHERE run_start >= (SELECT min(win_start) FROM scheduled_trips) + INTERVAL 1 DAY
+          AND run_end <= (SELECT max(scheduled_start) FROM scheduled_trips)""").fetchone()
     print(f"{unmatched:,} of {seen:,} trip_ids listed during the period matched no scheduled trip")
 
     con.execute(f"""
@@ -201,8 +247,8 @@ def main():
         SELECT service_date, mode, route, direction_id,
                count(*) AS trips_scheduled,
                count(*) FILTER (WHERE in_feed) AS trips_in_feed,
-               count(*) FILTER (WHERE status_at_start = {CANCELED}) AS trips_canceled,
-               count(*) FILTER (WHERE first_canceled IS NOT NULL AND status_at_start <> {CANCELED})
+               count(*) FILTER (WHERE canceled) AS trips_canceled,
+               count(*) FILTER (WHERE first_canceled IS NOT NULL AND NOT canceled)
                    AS cancellations_reversed
         FROM '{trip_days}' GROUP BY ALL""")
     # The L and B have no real tracking in this feed: SEPTA lists only a few of

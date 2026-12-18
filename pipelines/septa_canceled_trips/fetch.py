@@ -7,7 +7,8 @@ Source:   gtfsrt.io's public archive of SEPTA's bus, trolley and Metro trip
           https://storage.googleapis.com/parquet.gtfsrt.io/trip_updates/date=<day>/base64url=<feed URL, base64url>/data.parquet
 Produces: $TFP_DATA_DIR/septa_canceled_trips/trips/date=<day>.parquet
               one row per status segment: an unbroken stretch of polls in
-              which a trip_id had the same status (scheduled or canceled)
+              which a trip_id had the same status (scheduled or canceled) and
+              start_date
           $TFP_DATA_DIR/septa_canceled_trips/polls/date=<day>.parquet
               every poll time in that file, to measure gaps in collection
 Run:      python fetch.py 2026-01-04 2026-12-16
@@ -17,15 +18,14 @@ Days already downloaded are skipped, so rerunning only fetches new ones. A day
 missing from the archive is reported and skipped.
 
 Each archive file covers 7 p.m. to 7 p.m. Eastern (midnight to midnight UTC).
-Until mid-November 2026 the feed gave no start_date, and SEPTA keeps many
-trip_ids listed for days at a stretch, so a segment is not tied to a service
-day here. aggregate.py does that from the schedule.
+Before 2026-10-08 the feed gave no start_date, so a segment is not tied to a
+service day here; aggregate.py does that.
 """
 
 import base64
 import os
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import duckdb
@@ -52,6 +52,8 @@ def archive_url(day):
 
 
 def fetch_day(con, day, root):
+    if day >= datetime.now(timezone.utc).date():
+        return "not over yet (archive days end at midnight UTC), skipped"
     trips_out = root / "trips" / f"date={day}.parquet"
     polls_out = root / "polls" / f"date={day}.parquet"
     if trips_out.exists() and polls_out.exists():
@@ -64,8 +66,10 @@ def fetch_day(con, day, root):
         # A GROUP BY (not a window) so DuckDB can spill to disk on big days.
         con.execute(f"""
             CREATE OR REPLACE TEMP TABLE polled AS
-            SELECT timezone('UTC', strptime(regexp_extract(source_file, '([^/]+)\\.pb$', 1),
-                                            '%Y-%m-%dT%H:%M:%S.%gZ')) AS fetch_timestamp,
+            SELECT timezone('UTC', coalesce(
+                       try_strptime(regexp_extract(source_file, '([^/]+)\\.pb$', 1), '%Y-%m-%dT%H:%M:%S.%gZ'),
+                       strptime(regexp_extract(source_file, '([^/]+)\\.pb$', 1), '%Y-%m-%dT%H:%M:%SZ')))
+                   AS fetch_timestamp,
                    trip_id, start_date, route_id, schedule_relationship
             FROM (
                 SELECT source_file, trip_id,
@@ -82,15 +86,16 @@ def fetch_day(con, day, root):
     for d in ("trips", "polls"):
         (root / d).mkdir(parents=True, exist_ok=True)
     # Keep each trip_id's polls as segments: an unbroken stretch with the same
-    # status. A status change or a gap of more than SEGMENT_GAP_MINUTES starts
-    # a new segment. aggregate.py works out which day's trip each segment is.
+    # status and start_date. A change in either, or a gap of more than
+    # SEGMENT_GAP_MINUTES, starts a new segment. aggregate.py works out which day's trip each segment is.
     con.execute(f"""
         COPY (
             WITH marked AS (
                 SELECT *,
                        coalesce(date_diff('second', lag(fetch_timestamp) OVER w, fetch_timestamp)
                                     > {SEGMENT_GAP_MINUTES * 60}
-                                OR lag(schedule_relationship) OVER w <> schedule_relationship,
+                                OR lag(schedule_relationship) OVER w <> schedule_relationship
+                                OR lag(start_date) OVER w IS DISTINCT FROM start_date,
                                 true) AS new_segment
                 FROM polled WINDOW w AS (PARTITION BY trip_id ORDER BY fetch_timestamp)
             ),

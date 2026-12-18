@@ -58,7 +58,7 @@ def main():
     untracked = con.execute(f"""
         SELECT count(*) FROM "route_day.csv"
         WHERE route IN ({', '.join(f"'{r}'" for r in UNTRACKED_ROUTES)})""").fetchone()[0]
-    check(untracked == 0, "route_day.csv: no L or B rows")
+    check(untracked == 0, "route_day.csv: no L or B train rows (L1 OWL and B1 OWL buses stay)")
 
     diff = con.execute("""
         SELECT count(*) FROM (

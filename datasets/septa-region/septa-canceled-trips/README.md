@@ -11,24 +11,28 @@ own real-time feed, by route, direction and day, January to December 2026.
   [gtfs-realtime-archiver](https://github.com/JarvusInnovations/gtfs-realtime-archiver));
   schedules from [septadev/GTFS](https://github.com/septadev/GTFS/releases)
 - **Pulled on:** 2026-12-17
-- **Geography:** SEPTA bus, trolley and Metro (M1). Not the L or B (see caveats)
+- **Geography:** SEPTA bus, trolley and Metro (M1). Not the L or B trains;
+  the L1 and B1 owl buses are included (see caveats)
 - **Time period covered:** 2026-01-05 to 2026-12-15, 345 service days
 
 ## Processing
 
 Built by [`pipelines/septa_canceled_trips/`](../../../pipelines/septa_canceled_trips/),
-which describes the method in full. In short:
+which describes the method in full:
 
 1. Every trip on the published schedule each day is checked against the feed.
-2. A trip counts as **canceled** if the feed had it marked canceled at its
-   scheduled start. A trip marked canceled and put back before then is a
-   **reversed cancellation**, counted separately.
-3. Until mid-November 2026 the feed gave no date with each trip, so the day
-   comes from the schedule. Where the feed does give the date, the two agree
-   on 825,938 of 826,073 trips.
+2. A trip counts as **canceled** if the feed had it marked canceled 5 minutes
+   after its scheduled start and never listed it running later. A trip marked
+   canceled and then put back is a **reversed cancellation**, counted
+   separately.
+3. From 2026-10-08 the feed says which day each trip belongs to. Before that,
+   the day comes from the schedule: each stretch of the feed's status for a
+   trip goes to the day whose scheduled start it began within 22 hours
+   before (or 2 hours after). From October on, that rule picks SEPTA's own day
+   for all 34,667 canceled trips.
 
-Over the year: 4,311,657 trips scheduled, 173,420 canceled (4.0%), 8,645
-cancellations reversed. Leaving out the storm days below, 3.5%.
+Over the year: 4,311,657 trips scheduled, 125,219 canceled (2.9%), 21,066
+cancellations reversed. Leaving out the storm days below, 2.4%.
 
 ## Files
 
@@ -48,7 +52,7 @@ In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
 | --- | --- | --- | --- |
 | `service_date` | date | | Service day; after-midnight trips count toward the day before |
 | `month` | text | YYYY-MM | Month of the service day |
-| `day_type` | text | | `weekday`, `saturday` or `sunday`; holidays count as their weekday |
+| `day_type` | text | | `weekday`, `saturday` or `sunday` by day of the week. On holidays `trips_scheduled` follows SEPTA's holiday schedule, but the label stays the weekday |
 | `mode` | text | | `bus`, `trolley`, `trackless_trolley` or `metro`, from GTFS `route_type` |
 | `route` | text | | Route as published in GTFS (`route_short_name`), upper-cased |
 | `direction_id` | text | | GTFS direction, `0` or `1` |
@@ -68,18 +72,20 @@ In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
   flagged is not counted. A scheduled trip the feed never listed (about 4% a
   day) is in `trips_scheduled` but not `trips_in_feed`; it may have run
   untracked, so don't read it as missed.
-- **Storm days.** SEPTA suspended all bus service for winter storms on
-  2026-01-25 to 01-27 and 2026-02-22 to 02-23, and the feed marked those trips
-  canceled (6,187 on 1/26; 8,821 on 2/23). Leave them out or call them out when
+- **Storm days.** SEPTA suspended bus service for snow from the afternoon of
+  2026-01-25 and the night of 2026-02-22, and brought routes back one by one
+  over the next day or two. Share of trips canceled: 1/25 39%, 1/26 42%, 1/27
+  23%, 2/22 11%, 2/23 61%. Leave these days out or call them out when
   comparing routes or months.
-- **No L or B.** SEPTA's feed lists only a few L and B trips, as schedule
-  placeholders, so they are left out. Regional Rail is in a separate feed and
-  not covered yet.
+- **No L or B trains.** SEPTA's feed lists only a few L and B trips, as
+  schedule placeholders, so routes L1, B1, B2 and B3 are left out. The L1 OWL
+  and B1 OWL buses are included. Regional Rail is in a separate feed and not
+  covered yet.
 - **Archive gaps.** A few days have long stretches with no snapshots (e.g.
   2026-10-21, 2026-09-11, 2026-05-29); see `coverage_by_day.csv`. A trip whose
   start falls in a gap is judged by the last status seen before it.
-- The archive is run by Jarvus, not TFP. Issue #49's collector would give TFP
-  its own copy.
+- The archive is run by Jarvus. Issue #49's collector would give TFP its own
+  copy.
 
 ## License
 

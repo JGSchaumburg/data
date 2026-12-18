@@ -44,44 +44,53 @@ each writes its own files. Late-2026 files are bigger: give each copy about
 
 1. **Fetch.** For each archive day, keep one status per trip per poll, then
    collapse each trip_id's polls into segments: an unbroken stretch with the
-   same status. A status change or a gap over 10 minutes starts a new segment.
-   Poll times come from the archive's file names, since early-2026 files
-   have no fetch time column.
+   same status and `start_date`. A change in either, or a gap over 10
+   minutes, starts a new segment. Poll times come from the archive's file
+   names, since early-2026 files have no fetch time column.
 2. **Schedule.** For each day, take the GTFS version in force (the latest
    that took effect on or before it) and list every trip its calendars run
    that day, with its scheduled start.
-3. **Match.** Each scheduled trip gets a window from 22 hours before its
-   start to 2 hours after. The feed's segments for that trip_id inside the
-   window belong to that day's trip. Until mid-November 2026 the feed carried
-   no `start_date`, and SEPTA keeps many trip_ids listed for days at a time,
-   so the day can't be read from the feed. The window works because SEPTA
-   lists a trip about 45 minutes before it starts, posts most cancellations
-   a few hours ahead (90% within about 7 hours), and drops the trip about an
-   hour after it was due.
-4. **Count.** A trip is canceled if the feed had it marked canceled at its
-   scheduled start (the last status seen by then). A trip marked canceled and
-   put back before its start is a reversed cancellation, counted on its own. A scheduled trip the feed never listed
-   is "not in feed", not "missed".
+3. **Match.** Segments cut at a file's edge are joined back into runs. A run
+   belongs to the day its `start_date` names; the feed carries one from
+   2026-10-08. Before that, each scheduled trip gets a window from 22 hours
+   before its start to 2 hours after, and a run belongs to the trip whose
+   window it *began* in. Going by where a run began matters: until October,
+   SEPTA listed a running trip only once it had started, but left a canceled
+   trip listed for hours after it was due, often into the next day's window.
+4. **Count.** A trip is canceled if the feed had it marked canceled 5 minutes
+   after its scheduled start and did not list it running later. A trip marked
+   canceled and then put back, before or after its start, is a reversed
+   cancellation, counted on its own. A scheduled trip the feed never listed is
+   "not in feed", not "missed".
 
 ## Checks
 
-`aggregate.py` prints two checks:
+`aggregate.py` prints three checks:
 
-- On days where the feed carries `start_date` (mid-November 2026 on), the
-  same canceled-or-not call made from SEPTA's own dates agrees with the
-  window method on 825,938 of 826,073 trips.
+- From 2026-10-08, where the feed gives the day, the window rule alone picks
+  the same day for 34,667 of 34,667 canceled runs.
+- 3,070 trips were marked canceled at their start but listed running 8 to 57
+  minutes later (median 23). They count as reversed, not canceled.
 - Of 157,638 trip_ids the feed listed, 5 matched no scheduled trip.
+
+Where the method switches on 2026-10-08 the rate doesn't jump: 2.9% of trips
+canceled in the two weeks before, 3.1% in the two weeks after.
+`validate.py` checks the three tables against each other.
 
 ## Known limits
 
 - Cancellations are SEPTA's own flags. A bus that never showed up but was not
   flagged is not counted here.
-- No L or B: SEPTA's feed lists only a few of their trips, as schedule
-  placeholders, so they are dropped (`UNTRACKED_ROUTES` in `aggregate.py`).
+- No L or B trains: SEPTA's feed lists only a few of their trips, as schedule
+  placeholders, so L1, B1, B2 and B3 are dropped (`UNTRACKED_ROUTES` in
+  `aggregate.py`). The L1 OWL and B1 OWL buses stay in.
   Regional Rail has its own feed with train numbers for trip IDs; not covered
   yet.
 - Before August 2026 the archiver sometimes skipped polls (fixed in its
   v0.10.1), so some days have fewer snapshots. The method uses the status at
   each trip's start, so a thinner day still works unless a gap covers it.
-- Holidays are counted as the weekday they fall on.
+- `fetch.py` won't fetch a UTC day that hasn't ended, so a day is never saved
+  half-finished.
+- Holidays get SEPTA's holiday schedule; only the `day_type` label calls them
+  by their weekday.
 - Collection gaps in the archive are listed per day in `coverage_by_day.csv`.
