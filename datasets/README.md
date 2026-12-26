@@ -7,6 +7,7 @@ Cleaned, documented datasets. Each dataset gets its own folder with its data fil
 | Dataset | Description | Format | Last updated |
 |---|---|---|---|
 | [SEPTA bus delay](septa-region/septa-bus-delay/) | Bus, trolley and Metro delay by route, stop, month and hour, Nov 2025 – Oct 2026 | CSV | 2026-10-15 |
+| [SEPTA canceled trips](septa-region/septa-canceled-trips/) | Bus, trolley and Metro trips SEPTA marked canceled in its real-time feed, by route, direction and day, Jan – Dec 2026, with trips scheduled and archive coverage | CSV | 2026-12-17 |
 | [SEPTA bus routes](septa-region/septa-bus-routes/) | 155 bus and trackless trolley routes with measured weekday, Saturday and Sunday frequency, SEPTA's frequent marking and the House, Senate and Council districts each crosses; route lines for mapping | CSV + GeoJSON | 2026-12-05 |
 | [SEPTA GTFS releases](septa-region/septa-gtfs-releases/) | All 376 SEPTA schedule (GTFS) releases since 2015 with start date, publication date, and the zip's size and SHA-256 as GitHub records them; refreshed daily by an Actions workflow | CSV | 2026-12-05 |
 | [SEPTA schedule history](septa-region/septa-schedule-history/) | Scheduled trips, headways and first and last trips for every SEPTA route in each of the 242 schedule versions since July 2015, measured on a Wednesday, Saturday and Sunday each; network-wide counts per version | CSV | 2026-12-05 |

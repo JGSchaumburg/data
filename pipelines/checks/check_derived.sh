@@ -4,7 +4,7 @@
 #
 # Usage: bash pipelines/checks/check_derived.sh [--full] [CACHE_DIR]
 #   default  builds that read only committed files: the Accelerate cost sources and district summary,
-#            and the bus delay validation. About 5 seconds; needs duckdb.
+#            and the bus delay and canceled trips validations. About 5 seconds; needs duckdb.
 #   --full   also the builds that download maps and GTFS (Regional Rail station districts, then every
 #            GTFS build through ../septa_gtfs_update/rebuild.sh). About 2 minutes; needs the packages in
 #            ../septa_gtfs_update/requirements.txt. Downloads go to CACHE_DIR, not the repo.
@@ -28,6 +28,7 @@ if $full; then
 fi
 (cd pipelines/septa_accelerate_stations && "$py" build_cost_sources.py && "$py" build_district_summary.py)
 (cd pipelines/septa_vehicle_tracking && "$py" validate.py)
+(cd pipelines/septa_canceled_trips && "$py" validate.py)
 
 if git diff --quiet -- datasets; then
   echo "Derived files match what is committed."

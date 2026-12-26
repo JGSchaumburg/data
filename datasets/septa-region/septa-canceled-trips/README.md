@@ -1,0 +1,95 @@
+# SEPTA canceled trips
+
+**One-line summary:** Bus, trolley and Metro trips SEPTA marked canceled in its
+own real-time feed, by route, direction and day, January to December 2026.
+
+## Source
+
+- **Original source:** SEPTA's GTFS-realtime trip updates feed
+  (`https://www3.septa.org/gtfsrt/septa-pa-us/Trip/rtTripUpdates.pb`), as
+  archived by [gtfsrt.io](https://gtfsrt.io) (code:
+  [gtfs-realtime-archiver](https://github.com/JarvusInnovations/gtfs-realtime-archiver));
+  schedules from [septadev/GTFS](https://github.com/septadev/GTFS/releases)
+- **Pulled on:** 2026-12-17
+- **Geography:** SEPTA bus, trolley and Metro (M1). Not the L or B trains;
+  the L1 and B1 owl buses are included (see caveats)
+- **Time period covered:** 2026-01-05 to 2026-12-15, 345 service days
+
+## Processing
+
+Built by [`pipelines/septa_canceled_trips/`](../../../pipelines/septa_canceled_trips/),
+which describes the method in full:
+
+1. Every trip on the published schedule each day is checked against the feed.
+2. A trip counts as **canceled** if the feed had it marked canceled 5 minutes
+   after its scheduled start, still listed it that way within 30 minutes of
+   the start, and never listed it running later. A trip marked canceled and
+   then put back, before or after its start, is a **reversed cancellation**,
+   counted separately.
+3. From 2026-10-08 the feed says which day each trip belongs to. Before that,
+   the day comes from the schedule: each stretch of the feed's status for a
+   trip goes to the day whose scheduled start it began within 22 hours
+   before (or 2 hours after). From October on, that rule picks SEPTA's own day
+   for all 34,667 canceled runs of the feed's status.
+
+Over the year: 4,311,657 trips scheduled, 122,205 canceled (2.8%), 22,803
+cancellations reversed. Leaving out the storm days below, 2.4%.
+
+## Files
+
+| File | Rows | Description |
+| --- | --- | --- |
+| `route_day.csv` | 97,502 | Route × direction × day |
+| `route_month.csv` | 1,936 | Route × month |
+| `coverage_by_day.csv` | 345 | Network totals and archive coverage each day |
+
+## Columns
+
+`route` and `direction_id` are text (routes include `47M`, `T1`, `L1 OWL`).
+In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
+`dtype={"route": str}`.
+
+| Column | Type | Units | Description |
+| --- | --- | --- | --- |
+| `service_date` | date | | Service day; after-midnight trips count toward the day before |
+| `month` | text | YYYY-MM | Month of the service day |
+| `day_type` | text | | `weekday`, `saturday` or `sunday` by day of the week. On holidays `trips_scheduled` follows SEPTA's holiday schedule, but the label stays the weekday |
+| `mode` | text | | `bus`, `trolley`, `trackless_trolley` or `metro`, from GTFS `route_type` |
+| `route` | text | | Route as published in GTFS (`route_short_name`), upper-cased |
+| `direction_id` | text | | GTFS direction, `0` or `1` |
+| `days` | integer | days | Days the route had scheduled trips that month |
+| `trips_scheduled` | integer | trips | Trips on the published schedule |
+| `trips_in_feed` | integer | trips | Scheduled trips the feed listed at least once |
+| `trips_canceled` | integer | trips | Trips marked canceled at their scheduled start |
+| `pct_canceled` | number | percent | `trips_canceled` ÷ `trips_scheduled` × 100 |
+| `cancellations_reversed` | integer | trips | Trips marked canceled and then put back, before or after their start |
+| `polls` | integer | | Archive snapshots of the feed during the day (4 a.m. to 4 a.m.) |
+| `minutes_collected` | integer | minutes | Minutes of that window with at least one snapshot, out of 1,440 (1,380 or 1,500 when clocks change overnight) |
+| `longest_gap_minutes` | number | minutes | Longest stretch with no snapshot |
+| `full_coverage` | boolean | | `false` when the longest gap is over 30 minutes; those days undercount cancellations |
+
+## Known gaps and caveats
+
+- **Canceled means SEPTA flagged it.** A bus that never showed up without being
+  flagged is not counted. A scheduled trip the feed never listed (about 4% a
+  day) is in `trips_scheduled` but not `trips_in_feed`; it may have run
+  untracked, so don't read it as missed.
+- **Storm days.** SEPTA suspended bus service for snow from the afternoon of
+  2026-01-25 and the night of 2026-02-22, and brought routes back one by one
+  over the next day or two. Share of trips canceled: 1/25 37%, 1/26 39%, 1/27
+  23%, 2/22 10%, 2/23 59%. Leave these days out or call them out when
+  comparing routes or months.
+- **No L or B trains.** SEPTA's feed lists only a few L and B trips, as
+  schedule placeholders, so routes L1, B1, B2 and B3 are left out. The L1 OWL
+  and B1 OWL buses are included. Regional Rail is in a separate feed and not
+  covered yet.
+- **Archive gaps.** Four days have a gap of over 30 minutes in the archive:
+  2026-02-27, 05-29, 09-11 and 10-21 (`full_coverage` is `false`). Trips due
+  during a gap are often never seen, so those days undercount cancellations;
+  on 10/21 only 65% of trips are in the feed. Leave them out when comparing.
+- The archive is run by Jarvus. Issue #49's collector would give TFP its own
+  copy.
+
+## License
+
+CC BY 4.0. Please credit Transit Forward Philly and SEPTA.
