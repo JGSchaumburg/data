@@ -1,0 +1,288 @@
+{
+  "id": "pa-transit-concepts",
+  "title": "Student transit passes and a Key Advantage tax credit: concept memos",
+  "version": "Draft of December 8, 2026",
+  "closes": "",
+  "intro": [
+    "We are developing two concepts for the 2027-28 Pennsylvania budget cycle: state support for student transit passes, and a state tax credit for employers that buy transit passes for their workers (SEPTA's Key Advantage program is the model). We want your technical read before anything goes to a legislator.",
+    "For each item you can mark where you stand, pick an option where we have not decided, and add a comment. Skip anything outside your area. Open the \"In plain English\" box on any item for a short explanation.",
+    "Still being confirmed on our side:",
+    "- The exact wording of the Senate cosponsor memo circulated November 17 (we read it through a summary).",
+    "- The current Key Advantage price range.",
+    "- Whether new state money raises the City's required local match for SEPTA."
+  ],
+  "generalPrompt": "Anything else we should know, or anyone else who should see this? (optional)",
+  "parts": [
+    {
+      "id": "sf",
+      "title": "1. Student transit passes",
+      "intro": "The concept: the state helps pay for transit passes for students, through agreements between school districts and transit agencies. Philadelphia's School District already pays SEPTA about $30 million a year for passes.",
+      "items": [
+        {
+          "id": "sf-ask", "kind": "text", "title": "The ask in brief",
+          "text": ["We ask the General Assembly to fund free transit passes for students, beginning in the 2027-28 fiscal year, through agreements between school districts and transit agencies. A Senate cosponsor memo circulated November 17 proposes free SEPTA passes for Philadelphia students in grades 7 to 12, funded by the state. We would widen that, not compete with it."],
+          "plain": "The state would help pay for students' bus and train passes. Districts that want in would sign a deal with their local transit agency.",
+          "prompt": "Does this framing work? What would you change?"
+        },
+        {
+          "id": "sf-background", "kind": "text", "stance": false, "title": "Where things stand today",
+          "text": [
+            "- SEPTA's student pass serves Philadelphia students in grades 7 to 12 who live more than 1.5 miles from school.",
+            "- The School District pays about $30 million a year for roughly 59,700 eligible students, at $88.60 per active card per month. SEPTA estimates about 45,000 students ride on a typical day.",
+            "- At the October 6, 2026 Council hearing (Resolution 260441), the District presented Exhibit A: its estimate that extending passes to grades 5 to 12 would cost $93.9 million a year, about $63.8 million more than today."
+          ],
+          "plain": "Exhibit A is the School District's one-page cost estimate for giving passes to grades 5 to 12. An active card is a pass tapped at least once in a month. SEPTA bills only for those.",
+          "prompt": "Anything wrong or missing?"
+        },
+        {
+          "id": "sf1", "kind": "choice", "title": "Where does it start?",
+          "why": "This sets who the bill speaks to, and how hard it is to price.",
+          "plain": "Do we start in Philadelphia only, in the two big cities, or open it to every district that signs up?",
+          "options": [
+            { "k": "a", "label": "Philadelphia only", "detail": "Matches the Senate cosponsor memo. The smallest cost and the simplest bill, but members outside Philadelphia get little reason to vote yes." },
+            { "k": "b", "label": "Philadelphia and Pittsburgh first, other districts by agreement later", "lean": true, "detail": "Starts where large transit systems and student pass programs already exist. Other districts join by signing an agreement with their transit agency. Spreads the support and the cost." },
+            { "k": "c", "label": "Statewide from year one, for any district that signs an agreement", "detail": "The broadest coalition. Hardest to price and the most exposed to a statewide cap." }
+          ]
+        },
+        {
+          "id": "sf2", "kind": "choice", "title": "Which grades?",
+          "why": "Adding grades 5 and 6 adds about 32,500 Philadelphia students.",
+          "plain": "Do passes cover grades 7 to 12 (as today), or start younger at grade 5?",
+          "options": [
+            { "k": "a", "label": "Grades 7 to 12", "detail": "Matches today's Philadelphia program and the cosponsor memo." },
+            { "k": "b", "label": "Grades 5 to 12", "detail": "Matches the School District's Exhibit A expansion estimate. Costs more, and younger students may ride less than we assume." }
+          ]
+        },
+        {
+          "id": "sf3", "kind": "choice", "title": "Keep the 1.5-mile rule?",
+          "why": "Today only students who live more than 1.5 miles from school get a pass. Nobody has measured how often nearby students would ride.",
+          "plain": "Right now kids who live close enough to walk do not get a free pass. Do we keep that?",
+          "options": [
+            { "k": "a", "label": "Keep the rule", "detail": "Aims the money where walking is hardest and holds the cost down." },
+            { "k": "b", "label": "Remove the rule", "detail": "Every student qualifies. Simpler to run and explain. In Philadelphia it adds roughly $15 million a year at Exhibit A pricing, resting on an unmeasured riding assumption." },
+            { "k": "c", "label": "Keep it in year one, then review with ridership data", "lean": true, "detail": "Starts cheaper and lets real data decide, at the cost of a second fight later." }
+          ]
+        },
+        {
+          "id": "sf4", "kind": "choice", "title": "How does the state pay?",
+          "why": "Per-pass billing follows use. A flat payment gives a firm budget number.",
+          "plain": "Does the state pay for each pass that is actually used, or a fixed amount per student?",
+          "options": [
+            { "k": "a", "label": "A bill for each pass used in a month (as today)", "detail": "Cost follows real use, so it is harder to budget and rises if more students ride." },
+            { "k": "b", "label": "A flat payment per eligible student (about $505 a year in Philadelphia today)", "lean": true, "detail": "A firm budget number that does not penalize ridership growth. May overpay for students who never ride." },
+            { "k": "c", "label": "Let each agreement choose either", "detail": "Flexible for agencies, but harder to budget and to compare across districts." }
+          ]
+        },
+        {
+          "id": "sf5", "kind": "choice", "title": "Who pays the new cost?",
+          "why": "Open on our side: accounts conflict on whether new state money raises the City's required local match.",
+          "plain": "If passes expand, who covers the extra cost: the state, local government, or both?",
+          "options": [
+            { "k": "a", "label": "The state pays the increase; districts keep paying what they pay today", "lean": true, "detail": "Easiest for districts. Highest state cost of the sharing options." },
+            { "k": "b", "label": "State and local governments split the increase evenly", "detail": "Cuts the state cost in half. Harder on a tight City budget." },
+            { "k": "c", "label": "The state pays the full cost and credits back districts' current payments", "detail": "The most expensive for the state. Districts' savings could be redirected to other budget needs." }
+          ]
+        },
+        {
+          "id": "sf6", "kind": "choice", "title": "Which schools are covered?",
+          "why": "Cyber charter students are left out of our estimates under every option.",
+          "plain": "Do charter and private-school students get passes too, or only students in district-run schools?",
+          "options": [
+            { "k": "a", "label": "All students who attend school in a participating district", "detail": "Simplest rule. Needs counts for charter and non-public students, which we do not have by home address." },
+            { "k": "b", "label": "District-run schools only", "detail": "Cheapest and easiest to count. Leaves out many charter students who ride today." },
+            { "k": "c", "label": "District and charter students first, non-public later", "lean": true, "detail": "Covers most riders now and leaves the hardest data problem for later." }
+          ]
+        },
+        {
+          "id": "sf-agreements", "kind": "text", "title": "Opt-in agreements",
+          "text": ["A district and a transit agency sign an agreement before any state money flows. Districts that rely on yellow buses are not covered by default."],
+          "plain": "No district is forced in. The money only flows where the school district and the transit agency have a signed deal."
+        },
+        {
+          "id": "sf-service", "kind": "text", "title": "Nearby service test",
+          "text": ["Count only students near regular fixed-route service, measured by map, not by taps."],
+          "plain": "The state pays only for students who actually have a bus or train line near them, based on where lines run, not on how many students tap their cards."
+        },
+        {
+          "id": "sf-cap", "kind": "text", "title": "Statewide cap and phase-in",
+          "text": ["A statewide yearly cap. If claims exceed it, every district's payment is cut by the same share. Philadelphia and Pittsburgh could go first."],
+          "plain": "A ceiling on total state spending. If requests add up to more than the ceiling, everyone gets the same percentage cut."
+        },
+        {
+          "id": "sf-double", "kind": "text", "title": "No double payment",
+          "text": ["Existing reimbursements are netted out. Districts can already be reimbursed up to 100% of transit costs against 50% for yellow buses. That rule needs a closer look before the payment is designed."],
+          "plain": "The state already reimburses some of what districts spend on getting students to school. The new money should not pay for the same thing twice.",
+          "prompt": "Do you know how this reimbursement works in practice?"
+        },
+        {
+          "id": "sf-cost", "kind": "text", "title": "What it could cost",
+          "text": [
+            "- Philadelphia today: about $30 million a year.",
+            "- Philadelphia, by our model, $29.7 million to $75.8 million a year in total, depending on grades, the 1.5-mile rule and how the state pays. The School District's Exhibit A estimates $93.9 million for grades 5 to 12.",
+            "- Philadelphia and Pittsburgh first, grades 7 to 12: roughly $31 million to $44 million a year gross, before netting out what those districts pay now.",
+            "- Every placed student statewide: roughly $402 million to $572 million a year. That is a ceiling to show the stakes, not a proposal.",
+            "These are rough. We assume students within 1.5 miles ride half as often as those farther away, and no data exists for that group."
+          ],
+          "plain": "Ballpark numbers only. The biggest unknown is how often students who live close to school would actually use a pass.",
+          "prompt": "Do these ranges look reasonable? Which assumption would you change?"
+        },
+        {
+          "id": "sf-data", "kind": "text", "stance": false, "title": "What we still need",
+          "text": [
+            "- How often students ride, by distance from school, from School District and SEPTA tap data.",
+            "- Student counts by home distance and grade, including charter and non-public students, and the 2026-27 enrollment count.",
+            "- How Exhibit A's 71,036 active cards was built, and the basis for the $110.20 rate.",
+            "- Who pays today's roughly $30 million, and whether it counts toward the City's required local match.",
+            "- Pittsburgh Regional Transit's rate and what Pittsburgh districts already pay."
+          ],
+          "plain": "These are the gaps in our numbers. If you can supply any of them or know who can, tell us.",
+          "prompt": "Can you supply or point us to any of this?"
+        }
+      ]
+    },
+    {
+      "id": "ka",
+      "title": "2. Key Advantage tax credit",
+      "intro": "The concept: a state tax credit for employers that buy transit passes for their workers through an agency program such as SEPTA Key Advantage.",
+      "items": [
+        {
+          "id": "ka-ask", "kind": "text", "title": "The ask in brief",
+          "text": ["We ask the General Assembly to create a state credit that returns part of what an employer pays for transit passes through an agency employer pass program, beginning in the 2027-28 budget. A Senate cosponsor memo circulated November 17 proposes a local credit for Philadelphia businesses that use Key Advantage, paid for by the City through lost revenue. As we read it, it gives no rate, caps or eligibility rules."],
+          "plain": "Employers who buy transit passes for their staff would get some of the money back through a tax credit.",
+          "prompt": "Does this framing work? What would you change?"
+        },
+        {
+          "id": "ka-background", "kind": "text", "stance": false, "title": "Where things stand today",
+          "text": [
+            "- Key Advantage lets an employer buy transit passes for its workers at a monthly price per worker. Prices reset every March and September.",
+            "- SEPTA's September 2026 partner list shows 60,260 members. Nine large partners hold 96% of them. 42 employers with fewer than 50 members enroll 741 workers."
+          ],
+          "plain": "Most employers in the program are small, but a handful of big ones account for nearly all the workers.",
+          "prompt": "Anything wrong or missing?"
+        },
+        {
+          "id": "ka1", "kind": "choice", "title": "What kind of credit?",
+          "why": "The vehicle decides which employers it can help.",
+          "plain": "Withholding is the income tax employers already take out of paychecks and send to the state. A credit against it works even for employers that owe no other state tax.",
+          "options": [
+            { "k": "a", "label": "A credit against the income tax employers already withhold from paychecks, with any excess refunded", "lean": true, "detail": "Reaches every employer with a payroll, including universities, hospitals, nonprofits and public bodies that owe little business tax. A refund under tax law is not a yearly appropriation. Maryland has a commuter credit built this way (not yet re-checked)." },
+            { "k": "b", "label": "A credit against state business taxes", "detail": "Familiar for for-profit employers, but worth almost nothing to universities, hospitals, the City and the School District." },
+            { "k": "c", "label": "A direct state payment to the transit agency that lowers employer invoices", "detail": "No tax filing for employers, but it needs a yearly appropriation and competes in the budget every year." }
+          ]
+        },
+        {
+          "id": "ka2", "kind": "choice", "title": "How much of the invoice?",
+          "why": "Cost per 10,000 workers covered, at monthly prices of $27 to $45.83.",
+          "plain": "What share of the employer's pass bill comes back to them?",
+          "options": [
+            { "k": "a", "label": "75% of the invoice", "lean": true, "detail": "About $2.4 to $4.1 million a year. Employers keep a stake in getting workers to ride." },
+            { "k": "b", "label": "100% of the invoice", "detail": "About $3.2 to $5.5 million a year. Employers have no stake in ridership." },
+            { "k": "c", "label": "50% of the invoice", "detail": "About $1.6 to $2.7 million a year. Lower cost, probably lower take-up." }
+          ]
+        },
+        {
+          "id": "ka3", "kind": "choice", "title": "Which programs qualify?",
+          "why": "As far as we know only SEPTA has an employer pass program today.",
+          "plain": "Is this written for SEPTA only, or for any transit agency that offers a similar program?",
+          "options": [
+            { "k": "a", "label": "Any transit agency's employer pass program that meets state standards", "lean": true, "detail": "Lets other agencies launch programs and earn the credit for their employers." },
+            { "k": "b", "label": "SEPTA's Key Advantage program only", "detail": "Simpler to price. Ties the state to one agency's pricing." }
+          ]
+        },
+        {
+          "id": "ka4", "kind": "choice", "title": "What limits the total cost?",
+          "why": "Without a limit, the state cost follows whatever employers and agencies do.",
+          "plain": "A cap keeps the state's bill from growing without limit.",
+          "options": [
+            { "k": "a", "label": "A statewide yearly cap; if claims exceed it, every claim is cut by the same share", "lean": true, "detail": "Protects the state budget. Employers cannot be sure of the full credit." },
+            { "k": "b", "label": "A yearly cap on each employer", "detail": "Predictable for the biggest employers. Does not cap the state total." },
+            { "k": "c", "label": "No cap", "detail": "Most certain for employers. Hardest to sell to appropriators." }
+          ]
+        },
+        {
+          "id": "ka5", "kind": "choice", "title": "Who checks agency prices?",
+          "why": "Open on our side. Without a check, an agency could set an inflated price to capture the credit.",
+          "plain": "The credit is a share of the agency's price. Someone should make sure the price is not padded.",
+          "options": [
+            { "k": "a", "label": "PennDOT reviews agency prices", "detail": "A clear owner. Adds a new job for PennDOT." },
+            { "k": "b", "label": "Agencies adopt a published pricing method with a limit on yearly increases; no state review", "detail": "Lightest touch. Relies on the published rules and public pressure." },
+            { "k": "c", "label": "The Department of Revenue checks invoices when a credit is claimed or paid", "detail": "Uses a body that already handles claims. Checks invoices, not whether the price is reasonable." }
+          ]
+        },
+        {
+          "id": "ka6", "kind": "choice", "title": "Protect workers from losing the benefit?",
+          "why": "The credit should reach workers, not get absorbed by the employer.",
+          "plain": "Without rules, an employer could take the credit and still charge workers the full price.",
+          "options": [
+            { "k": "a", "label": "Employers cannot charge workers more than a set share of the pass or cut pay to offset it; colleges must lower the student transit fee", "lean": true, "detail": "Protects workers and students. Adds rules for employers to follow and the state to enforce." },
+            { "k": "b", "label": "No pass-through rules", "detail": "Simpler bill. Leaves the split between employer and worker to each employer." }
+          ]
+        },
+        {
+          "id": "ka7", "kind": "choice", "title": "What role for local governments?",
+          "why": "The Senate cosponsor memo is a local credit for Philadelphia businesses.",
+          "plain": "Can cities add their own credit on top, and does the state help pay for it?",
+          "options": [
+            { "k": "a", "label": "State credit only", "lean": true, "detail": "One simple statewide credit." },
+            { "k": "b", "label": "State credit, plus a one-to-one state match on local credits", "detail": "Cuts the state share about in half where a local government acts, but leaves out most of the state." },
+            { "k": "c", "label": "State credit, and Philadelphia may add a local credit by ordinance", "detail": "Philadelphia can go further. Whether it needs state legislation is open (ask counsel), and the City bears that cost." }
+          ]
+        },
+        {
+          "id": "ka-ceiling", "kind": "text", "title": "A monthly ceiling",
+          "text": ["The credit counts only up to a set monthly price near today's pass price, so a higher bill does not mean a higher credit."],
+          "plain": "The state will not match a price above the limit, so raising the price does not raise the credit."
+        },
+        {
+          "id": "ka-pricing", "kind": "text", "title": "Published pricing with a limit on increases",
+          "text": ["Agencies publish how they set prices, with a limit on yearly increases, so the state is not funding twice-a-year price resets."],
+          "plain": "The state should not end up paying more just because the transit agency changes its prices."
+        },
+        {
+          "id": "ka-cost", "kind": "text", "title": "What it could cost",
+          "text": [
+            "- Cost is workers times the monthly price times 12 times the credit share.",
+            "- At monthly prices of $27 to $45.83 and a 75% credit: about $2.4 million to $4.1 million a year for each 10,000 workers covered.",
+            "- For today's 42 small partners (741 workers): about $0.3 million a year at $45.83.",
+            "- Most employers are small but a few hold most of the members, so the credit reaches many employers and few workers. It grows only if other agencies launch employer pass programs."
+          ],
+          "plain": "Cheap at today's size. It only gets expensive if many more workers or other agencies join.",
+          "prompt": "Do these assumptions hold up? Who would you check them with?"
+        },
+        {
+          "id": "ka-open", "kind": "text", "stance": false, "title": "Open questions for staff",
+          "text": [
+            "- Who certifies agency prices: PennDOT or another body?",
+            "- Does a withholding credit work with the Department of Revenue's reconciliation process?",
+            "- Does a local credit need state legislation, or can the City do it by ordinance?"
+          ],
+          "plain": "Three technical questions we cannot answer from the outside.",
+          "prompt": "If you know any of these answers, please say how you know."
+        }
+      ]
+    },
+    {
+      "id": "wrap",
+      "title": "3. The whole package",
+      "items": [
+        {
+          "id": "wrap-priority", "kind": "choice", "title": "If we lead with one, which?",
+          "why": "Two concepts, one budget cycle.",
+          "plain": "Which concept should we push first with legislators?",
+          "options": [
+            { "k": "a", "label": "Student passes first" },
+            { "k": "b", "label": "Key Advantage credit first" },
+            { "k": "c", "label": "Both together, as one transit-access package" },
+            { "k": "d", "label": "Not sure" }
+          ],
+          "prompt": "Why?"
+        },
+        {
+          "id": "wrap-missing", "kind": "text", "stance": false, "title": "What is missing or wrong overall?",
+          "text": ["Think about what a legislative staffer or an opponent would ask first."],
+          "prompt": "Tell us what we have missed."
+        }
+      ]
+    }
+  ]
+}

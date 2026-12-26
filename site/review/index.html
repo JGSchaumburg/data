@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Review draft</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #f8f7f5; --surface: #ffffff; --surface-alt: #f0eee9; --border: #ddd8d0;
+  --fg: #1a1815; --fg-muted: #6b6560; --accent: #2a78d6; --accent-light: #e8f0fb;
+  --warn-bg: #fff4d6; --warn-fg: #6b4a00; --ok-bg: #e3f4e8; --ok-fg: #1d5a31;
+  --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141210; --surface: #1e1c18; --surface-alt: #262420; --border: #3a3630;
+    --fg: #e8e4de; --fg-muted: #9a948c; --accent: #5a9de6; --accent-light: #1a2a3e;
+    --warn-bg: #3a2f10; --warn-fg: #f0d58a; --ok-bg: #16301f; --ok-fg: #9fdcb2; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141210; --surface: #1e1c18; --surface-alt: #262420; --border: #3a3630;
+  --fg: #e8e4de; --fg-muted: #9a948c; --accent: #5a9de6; --accent-light: #1a2a3e;
+  --warn-bg: #3a2f10; --warn-fg: #f0d58a; --ok-bg: #16301f; --ok-fg: #9fdcb2; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); margin: 0; padding: 24px 16px 64px; line-height: 1.5; }
+.page { max-width: 820px; margin: 0 auto; }
+a { color: var(--accent); }
+h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 6px; text-wrap: balance; }
+.org { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-muted); margin: 0 0 6px; }
+.intro p, .part-intro { font-size: 0.9375rem; margin: 0 0 10px; max-width: 68ch; }
+.intro ul { margin: 0 0 10px; padding-left: 20px; font-size: 0.875rem; }
+.badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-fg); margin: 0 0 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 0 0 16px; }
+.card h2 { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); margin: 0 0 10px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+label.f { display: block; font-size: 0.8125rem; font-weight: 500; }
+input[type="text"], input[type="email"], textarea { width: 100%; font-family: var(--sans); font-size: 0.875rem; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--fg); margin-top: 4px; }
+textarea { min-height: 72px; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible, .opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0 10px; margin: 0 0 8px; border-bottom: 1px solid var(--border); }
+.bar-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.meter { flex: 1 1 160px; height: 8px; background: var(--surface-alt); border-radius: 4px; overflow: hidden; }
+.meter > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.count { font-size: 0.8125rem; color: var(--fg-muted); white-space: nowrap; }
+.btn { font-family: var(--sans); font-size: 0.8125rem; font-weight: 500; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { color: var(--surface); opacity: 0.9; }
+.toggle { font-size: 0.8125rem; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.toggle input { accent-color: var(--accent); }
+.nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.part { margin: 28px 0 8px; }
+.part h2 { font-size: 1.125rem; margin: 0 0 4px; }
+.item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 16px; margin: 0 0 12px; }
+.item.done { border-left: 4px solid var(--accent); }
+.item h3 { font-size: 0.9375rem; margin: 0 0 6px; }
+.kind { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--warn-fg); background: var(--warn-bg); border-radius: 4px; padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+.text p { font-size: 0.875rem; margin: 0 0 8px; max-width: 68ch; }
+.text ul { font-size: 0.875rem; margin: 0 0 8px; padding-left: 20px; max-width: 68ch; }
+details.plain { margin: 6px 0 10px; font-size: 0.8125rem; background: var(--accent-light); border-radius: 8px; padding: 6px 10px; }
+details.plain summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details.plain p { margin: 6px 0 2px; }
+.why { font-size: 0.8125rem; color: var(--fg-muted); margin: 0 0 8px; }
+.opt { display: block; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin: 0 0 6px; cursor: pointer; background: var(--surface); }
+.opt:hover { border-color: var(--accent); }
+.opt.sel { border-color: var(--accent); background: var(--accent-light); }
+.opt input { margin: 0 8px 0 0; accent-color: var(--accent); }
+.opt b { font-size: 0.875rem; font-weight: 600; }
+.opt .d { font-size: 0.8125rem; color: var(--fg-muted); margin: 3px 0 0 24px; }
+.lean { font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-left: 8px; }
+.stances { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.stances button { font-family: var(--sans); font-size: 0.8125rem; padding: 6px 11px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); cursor: pointer; }
+.stances button:hover { border-color: var(--accent); }
+.stances button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.cl { font-size: 0.8125rem; font-weight: 500; display: block; margin-top: 8px; }
+.sum ol { margin: 0 0 12px; padding-left: 22px; }
+.sum li { font-size: 0.875rem; margin: 0 0 6px; }
+.sum .q { color: var(--fg-muted); font-style: italic; }
+.sum .none { color: var(--fg-muted); }
+.msg { font-size: 0.8125rem; margin: 10px 0 0; min-height: 1.3em; }
+.msg.ok { color: var(--ok-fg); background: var(--ok-bg); border-radius: 6px; padding: 6px 10px; }
+.msg.warn { color: var(--warn-fg); background: var(--warn-bg); border-radius: 6px; padding: 6px 10px; }
+details.pv { margin-top: 12px; font-size: 0.8125rem; }
+details.pv textarea { font-family: ui-monospace, Menlo, monospace; font-size: 0.75rem; min-height: 160px; }
+.foot { font-size: 0.75rem; color: var(--fg-muted); margin-top: 24px; }
+.list a { display: block; padding: 10px 0; border-top: 1px solid var(--border); }
+@media (max-width: 520px) { .stances button { flex: 1 1 45%; } }
+</style>
+</head>
+<body>
+<div class="page" id="app"><p>Loading…</p></div>
+
+<script>
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var STANCES = [['support', 'Support'], ['changes', 'Support with changes'], ['oppose', 'Oppose'], ['unsure', 'Not sure'], ['na', 'Not my area']];
+  var params = new URLSearchParams(location.search);
+  var slug = (params.get('doc') || '').replace(/[^A-Za-z0-9_-]/g, '');
+  var CONFIG = {}, DOC = null, S = { reviewer: { name: '', org: '', email: '' }, responses: {}, general: '', submittedAt: '' };
+  var saveTimer = null;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function jget(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); }); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } }
+  function paragraphs(parent, lines) {
+    var ul = null;
+    (lines || []).forEach(function (ln) {
+      if (/^- /.test(ln)) { if (!ul) { ul = el('ul'); parent.appendChild(ul); } ul.appendChild(el('li', null, ln.slice(2))); }
+      else { ul = null; parent.appendChild(el('p', null, ln)); }
+    });
+  }
+  function allItems() { var out = []; DOC.parts.forEach(function (p) { p.items.forEach(function (i) { out.push(i); }); }); return out; }
+  function R(id) { if (!S.responses[id]) S.responses[id] = {}; return S.responses[id]; }
+  function answered(i) { var r = S.responses[i.id]; return !!(r && (r.stance || r.choice || (r.comment && r.comment.trim()))); }
+  function optLabel(i, k) { var o = (i.options || []).filter(function (x) { return x.k === k; })[0]; return o ? o.label : ''; }
+  function stanceLabel(k) { var s = STANCES.filter(function (x) { return x[0] === k; })[0]; return s ? s[1] : ''; }
+
+  /* ---------- persistence ---------- */
+  function key() { return 'review:' + slug; }
+  function save() { clearTimeout(saveTimer); saveTimer = setTimeout(function () { lsSet(key(), JSON.stringify(S)); }, 250); }
+  function load() {
+    var raw = lsGet(key()); if (raw) { try { var o = JSON.parse(raw); if (o && o.responses) S = Object.assign(S, o); } catch (e) { /* ignore */ } }
+    var h = location.hash.match(/p=([^&]+)/);
+    if (h) h[1].split(',').forEach(function (pair) {
+      var p = pair.split('~'), id = p[0], v = p[1], it = allItems().filter(function (x) { return x.id === id; })[0];
+      if (!it || !v || answered(it)) return;
+      if (it.kind === 'choice' && (it.options || []).some(function (o) { return o.k === v; })) R(id).choice = v;
+      else if (it.kind !== 'choice' && STANCES.some(function (s) { return s[0] === v; })) R(id).stance = v;
+    });
+  }
+
+  /* ---------- rendering ---------- */
+  function renderItem(it) {
+    var card = el('section', 'item'); card.id = 'item-' + it.id;
+    var h = el('h3', null, it.title); if (it.kind === 'choice') h.appendChild(el('span', 'kind', 'Open decision')); card.appendChild(h);
+    if (it.text && it.text.length) { var t = el('div', 'text'); paragraphs(t, it.text); card.appendChild(t); }
+    if (it.plain) { var d = el('details', 'plain'); d.appendChild(el('summary', null, 'In plain English')); d.appendChild(el('p', null, it.plain)); card.appendChild(d); }
+    if (it.kind === 'choice') {
+      if (it.why) card.appendChild(el('p', 'why', it.why));
+      var fs = el('div'); fs.setAttribute('role', 'radiogroup'); fs.setAttribute('aria-label', it.title);
+      (it.options || []).forEach(function (o) {
+        var lab = el('label', 'opt'), inp = el('input'); inp.type = 'radio'; inp.name = it.id; inp.value = o.k;
+        inp.checked = R(it.id).choice === o.k; if (inp.checked) lab.classList.add('sel');
+        inp.addEventListener('change', function () { R(it.id).choice = o.k; fs.querySelectorAll('.opt').forEach(function (l) { l.classList.toggle('sel', l.querySelector('input').checked); }); touch(it); });
+        lab.appendChild(inp); lab.appendChild(el('b', null, o.label));
+        if (o.lean) lab.appendChild(el('span', 'lean', 'Working lean'));
+        if (o.detail) lab.appendChild(el('div', 'd', o.detail));
+        fs.appendChild(lab);
+      });
+      card.appendChild(fs);
+    } else if (it.stance !== false) {
+      var sg = el('div', 'stances'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Where you stand on: ' + it.title);
+      STANCES.forEach(function (s) {
+        var b = el('button', null, s[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(R(it.id).stance === s[0]));
+        b.addEventListener('click', function () {
+          R(it.id).stance = R(it.id).stance === s[0] ? '' : s[0];
+          sg.querySelectorAll('button').forEach(function (x, n) { x.setAttribute('aria-pressed', String(R(it.id).stance === STANCES[n][0])); }); touch(it);
+        });
+        sg.appendChild(b);
+      });
+      card.appendChild(sg);
+    }
+    var cl = el('label', 'cl', it.prompt || 'Comments, edits or concerns (optional)'); var ta = el('textarea'); ta.id = 'c-' + it.id; ta.value = R(it.id).comment || '';
+    ta.addEventListener('input', function () { R(it.id).comment = ta.value; touch(it); });
+    cl.appendChild(ta); card.appendChild(cl);
+    card.classList.toggle('done', answered(it));
+    return card;
+  }
+  function touch(it) { var c = document.getElementById('item-' + it.id); if (c) c.classList.toggle('done', answered(it)); progress(); summary(); save(); }
+  function progress() {
+    var items = allItems(), n = items.filter(answered).length;
+    var c = document.getElementById('count'); if (c) c.textContent = n + ' of ' + items.length + ' answered';
+    var m = document.getElementById('meter'); if (m) m.style.width = (items.length ? 100 * n / items.length : 0) + '%';
+  }
+  function respObj() {
+    var out = {};
+    allItems().forEach(function (i) { if (answered(i)) { var r = S.responses[i.id], o = { q: i.title }; if (r.stance) o.stance = r.stance; if (r.choice) o.choice = r.choice; if (r.comment && r.comment.trim()) o.comment = r.comment.trim(); out[i.id] = o; } });
+    return out;
+  }
+  function payload() { return { doc: slug, version: DOC.version || '', submittedAt: new Date().toISOString(), reviewer: S.reviewer, general: S.general.trim(), responses: respObj() }; }
+  function summary() {
+    var box = document.getElementById('sumlist'); if (!box) return; box.innerHTML = '';
+    var n = 0;
+    allItems().forEach(function (i) {
+      n++; var r = S.responses[i.id] || {}, li = el('li'); li.appendChild(el('b', null, i.title + ': '));
+      var bits = [];
+      if (r.choice) bits.push(optLabel(i, r.choice)); if (r.stance) bits.push(stanceLabel(r.stance));
+      if (bits.length) li.appendChild(document.createTextNode(bits.join('. ')));
+      else if (!(r.comment && r.comment.trim())) li.appendChild(el('span', 'none', 'No answer'));
+      if (r.comment && r.comment.trim()) { var q = r.comment.trim(); li.appendChild(el('div', 'q', '"' + (q.length > 160 ? q.slice(0, 157) + '...' : q) + '"')); }
+      box.appendChild(li);
+    });
+    var pv = document.getElementById('pv'); if (pv) pv.value = JSON.stringify(payload(), null, 1);
+  }
+  function say(t, cls) { var m = document.getElementById('msg'); if (!m) return; m.textContent = t; m.className = 'msg ' + (cls || ''); }
+  function copyText(text, ok) {
+    function fb() { var ta = el('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); say(ok, 'ok'); } catch (e) { say('Copy did not work. Open "Preview what will be sent", select the text and copy it.', 'warn'); } document.body.removeChild(ta); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { say(ok, 'ok'); }, fb); else fb();
+  }
+  function picksLink() {
+    var pairs = []; allItems().forEach(function (i) { var r = S.responses[i.id]; if (!r) return; var v = i.kind === 'choice' ? r.choice : r.stance; if (v) pairs.push(i.id + '~' + v); });
+    return location.origin + location.pathname + '?doc=' + encodeURIComponent(slug) + (pairs.length ? '#p=' + pairs.join(',') : '');
+  }
+  function send() {
+    if (!S.reviewer.name.trim()) { say('Add your name at the top first, so we know who the responses are from.', 'warn'); var n = document.getElementById('r-name'); if (n) n.focus(); return; }
+    var p = payload();
+    if (Object.keys(p.responses).length === 0 && !p.general) { say('You have not answered anything yet.', 'warn'); return; }
+    var f = CONFIG.fields || {};
+    if (!CONFIG.formUrl || !f.payload) { say('Automatic sending is not set up for this document. Use "Copy my responses" and email them to the organizer.', 'warn'); return; }
+    var body = new URLSearchParams(); if (f.reviewer) body.set(f.reviewer, S.reviewer.name.trim() + (S.reviewer.org ? ' (' + S.reviewer.org.trim() + ')' : '')); if (f.doc) body.set(f.doc, slug + ' ' + (DOC.version || '')); body.set(f.payload, JSON.stringify(p));
+    say('Sending…');
+    fetch(CONFIG.formUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+      .then(function () { S.submittedAt = p.submittedAt; save(); say('Sent. Thank you. You can keep editing and send again; we use your latest version. You can also use "Copy my responses" to keep a copy.', 'ok'); },
+            function () { say('Sending failed. Use "Copy my responses" and email them to the organizer.', 'warn'); });
+  }
+  function nextUnanswered() {
+    var it = allItems().filter(function (i) { return !answered(i); })[0];
+    if (!it) { say('Everything is answered. Review and send below.', 'ok'); document.getElementById('send-card').scrollIntoView({ behavior: 'smooth' }); return; }
+    var c = document.getElementById('item-' + it.id); c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function render() {
+    app.innerHTML = '';
+    document.title = DOC.title + (CONFIG.org ? ' | ' + CONFIG.org : '');
+    if (CONFIG.org) app.appendChild(el('p', 'org', CONFIG.org));
+    app.appendChild(el('h1', null, DOC.title));
+    if (DOC.version) app.appendChild(el('span', 'badge', DOC.version + (DOC.closes ? ' · Please respond by ' + DOC.closes : '')));
+    var intro = el('div', 'intro'); paragraphs(intro, DOC.intro); app.appendChild(intro);
+
+    var who = el('div', 'card'); who.appendChild(el('h2', null, 'About you'));
+    var row = el('div', 'row');
+    [['r-name', 'name', 'Your name (required to send)', 'text'], ['r-org', 'org', 'Organization or role', 'text'], ['r-email', 'email', 'Email (optional, for follow-up)', 'email']].forEach(function (f) {
+      var l = el('label', 'f', f[2]); var inp = el('input'); inp.type = f[3]; inp.id = f[0]; inp.value = S.reviewer[f[1]] || ''; inp.autocomplete = f[1] === 'email' ? 'email' : f[1] === 'name' ? 'name' : 'off';
+      inp.addEventListener('input', function () { S.reviewer[f[1]] = inp.value; summary(); save(); }); l.appendChild(inp); row.appendChild(l);
+    });
+    who.appendChild(row); who.appendChild(el('p', 'foot', 'Your answers save in this browser as you go. Nothing is sent until you press Send at the bottom.')); app.appendChild(who);
+
+    var bar = el('div', 'bar'), br = el('div', 'bar-row');
+    var meter = el('div', 'meter'); var ms = el('span'); ms.id = 'meter'; meter.appendChild(ms); br.appendChild(meter);
+    var cnt = el('span', 'count'); cnt.id = 'count'; br.appendChild(cnt);
+    var tg = el('label', 'toggle'); var tcb = el('input'); tcb.type = 'checkbox'; tcb.id = 'plain-all'; tg.appendChild(tcb); tg.appendChild(document.createTextNode('Show plain-English summaries'));
+    tcb.addEventListener('change', function () { document.querySelectorAll('details.plain').forEach(function (d) { d.open = tcb.checked; }); }); br.appendChild(tg);
+    var nb = el('button', 'btn', 'Next unanswered'); nb.type = 'button'; nb.addEventListener('click', nextUnanswered); br.appendChild(nb);
+    bar.appendChild(br);
+    var nav = el('div', 'nav'); DOC.parts.forEach(function (p) { var b = el('button', 'btn', p.title); b.type = 'button'; b.addEventListener('click', function () { document.getElementById('part-' + p.id).scrollIntoView({ behavior: 'smooth' }); }); nav.appendChild(b); });
+    bar.appendChild(nav); app.appendChild(bar);
+
+    DOC.parts.forEach(function (p) {
+      var sec = el('div', 'part'); sec.id = 'part-' + p.id; sec.appendChild(el('h2', null, p.title));
+      if (p.intro) { var pi = el('div', 'part-intro'); paragraphs(pi, [].concat(p.intro)); sec.appendChild(pi); }
+      app.appendChild(sec);
+      p.items.forEach(function (it) { app.appendChild(renderItem(it)); });
+    });
+
+    var sc = el('div', 'card sum'); sc.id = 'send-card'; sc.appendChild(el('h2', null, 'Review and send'));
+    sc.appendChild(el('p', 'text', 'Here is everything you have said, in order. Add any final thoughts, then send.'));
+    var ol = el('ol'); ol.id = 'sumlist'; sc.appendChild(ol);
+    var gl = el('label', 'cl', DOC.generalPrompt || 'Anything else we should know? (optional)'); var gt = el('textarea'); gt.id = 'general'; gt.value = S.general || '';
+    gt.addEventListener('input', function () { S.general = gt.value; summary(); save(); }); gl.appendChild(gt); sc.appendChild(gl);
+    var btns = el('div', 'stances');
+    var sb = el('button', 'btn primary', 'Send my responses'); sb.type = 'button'; sb.addEventListener('click', send); btns.appendChild(sb);
+    var cb = el('button', 'btn', 'Copy my responses'); cb.type = 'button'; cb.addEventListener('click', function () { copyText(JSON.stringify(payload(), null, 1), 'Responses copied. Paste them into an email to the organizer.'); }); btns.appendChild(cb);
+    var lb = el('button', 'btn', 'Copy link with my picks'); lb.type = 'button'; lb.addEventListener('click', function () { copyText(picksLink(), 'Link copied. It carries your stances and choices, not your comments.'); }); btns.appendChild(lb);
+    sc.appendChild(btns);
+    var m = el('p', 'msg'); m.id = 'msg'; m.setAttribute('role', 'status'); sc.appendChild(m);
+    var pv = el('details', 'pv'); pv.appendChild(el('summary', null, 'Preview what will be sent')); var pt = el('textarea'); pt.id = 'pv'; pt.readOnly = true; pv.appendChild(pt); sc.appendChild(pv);
+    app.appendChild(sc);
+    if (CONFIG.footer) app.appendChild(el('p', 'foot', CONFIG.footer));
+    progress(); summary();
+  }
+
+  function showList() {
+    app.innerHTML = ''; app.appendChild(el('h1', null, 'Review documents'));
+    jget('docs/index.json').then(function (ix) {
+      var box = el('div', 'list'); (ix.docs || []).forEach(function (d) { var a = el('a'); a.href = '?doc=' + encodeURIComponent(d.slug); a.appendChild(el('b', null, d.title)); if (d.blurb) a.appendChild(el('div', 'foot', d.blurb)); box.appendChild(a); });
+      app.appendChild(box);
+    }, function () { app.appendChild(el('p', null, 'No documents found.')); });
+  }
+
+  jget('config.json').catch(function () { return {}; }).then(function (c) {
+    CONFIG = c || {};
+    if (!slug) return showList();
+    return jget('docs/' + slug + '.json').then(function (d) { DOC = d; load(); render(); },
+      function () { app.innerHTML = ''; app.appendChild(el('h1', null, 'Document not found')); app.appendChild(el('p', null, 'Check the link, or ask the organizer for a new one.')); });
+  });
+})();
+</script>
+</body>
+</html>
