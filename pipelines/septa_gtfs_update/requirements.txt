@@ -1,5 +1,6 @@
 # For the GTFS-based builds (septa_accelerate_stations, septa_bus_routes). Pinned so scheduled runs
 # don't change results just because a package did. update.py itself needs only the standard library.
+duckdb==2.0.1  # for septa_canceled_trips/by_district.py
 geopandas==1.2.1
 shapely==2.2.0
 pyogrio==0.13.0

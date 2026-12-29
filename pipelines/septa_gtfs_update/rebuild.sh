@@ -18,3 +18,5 @@ cd "$acc"
 "$py" build_frequent_coverage.py "$out" "$cache"
 # again, to pick up the two share columns from the coverage file
 "$py" build_district_summary.py "$out/septa-accelerate-district-summary.csv"
+# Canceled trips by district reads the bus routes' districts and the trolley stops by district.
+"$py" ../septa_canceled_trips/by_district.py
