@@ -110,6 +110,21 @@ def main():
         SELECT count(*) FROM "district_summary.csv"
         WHERE chamber NOT IN ('house', 'senate', 'council') OR first_day > last_day""").fetchone()[0]
     check(bad == 0, "district_summary.csv: chambers known, first_day <= last_day")
+    # The summary starts partway through a month, so its totals have to fall
+    # between the monthly table summed from that month and from the next one.
+    bad = con.execute("""
+        SELECT count(*) FROM "district_summary.csv" s
+        JOIN (SELECT chamber, district,
+                     sum(trips_scheduled) AS s_hi, sum(trips_canceled) AS c_hi,
+                     sum(trips_scheduled) FILTER (WHERE month > f) AS s_lo,
+                     sum(trips_canceled) FILTER (WHERE month > f) AS c_lo
+              FROM "district_month.csv",
+                   (SELECT strftime(min(first_day), '%Y-%m') AS f FROM "district_summary.csv")
+              WHERE month >= f GROUP BY ALL) m USING (chamber, district)
+        WHERE s.last_day <> (SELECT max(service_date) FROM "route_day.csv")
+           OR s.trips_scheduled NOT BETWEEN m.s_lo AND m.s_hi
+           OR s.trips_canceled NOT BETWEEN m.c_lo AND m.c_hi""").fetchone()[0]
+    check(bad == 0, "district_summary.csv: ends on the latest day and fits district_month.csv")
 
     if failures:
         sys.exit(f"\n{len(failures)} check(s) failed.")

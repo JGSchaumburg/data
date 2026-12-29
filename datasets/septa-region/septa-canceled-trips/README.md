@@ -112,9 +112,12 @@ In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
   the district's lines.
 - **Districts use today's routes.** Routes are placed where they run in the
   current schedule. Many changed on 2026-08-23, so in `district_month.csv`
-  the months before September are approximate. Routes that ended then (35,
-  47M, 62, 78, 80, 89, 106), the M1 and temporary shuttles have no districts
-  and are left out: 3% of scheduled trips over the year.
+  the months before September are approximate. Routes with no districts are
+  left out, 3% of scheduled trips over the year: the M1, the routes that ended
+  in August (35, 47M, 62, 78, 80, 89, 106) and the buses that stood in for
+  trains and trolleys (M1 Bus, T5 Bus, T Bus, D1 Bus, D2 Bus and others), so
+  districts on those lines miss the trips run as substitute buses. A route
+  that leaves the schedule later will drop out of every month here.
 - The archive is run by Jarvus. Issue #49's collector would give TFP its own
   copy.
 

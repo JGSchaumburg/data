@@ -255,6 +255,7 @@ jobs:
           - [ ] The ACC-011 and ACC-028 notes in \`septa_accelerate_stations/build_plan_projects.py\` were checked against an earlier release and still name it. Recheck those routes and update the notes.
           - [ ] Changes not caused by the schedule (the builds also refetch district maps and read other datasets in this repo) are expected.
           - [ ] Update the "built" date in the bus routes README.
+          - [ ] If \`district_month.csv\` or \`district_summary.csv\` changed, the district figures written in \`datasets/septa-region/septa-canceled-trips/README.md\` still match.
           - [ ] The schedule history rows for the new version look ordinary next to the previous one in \`septa-schedule-network-history.csv\` (route and trip counts, \`measured_rule\`, dates). A version in force under a week has blank days; a sudden drop can be a partial feed (see the dataset README).
 
           Opened automatically by \`.github/workflows/septa-gtfs-update.yml\`. Push fixes to this branch as needed; the workflow will not overwrite commits made by people.
