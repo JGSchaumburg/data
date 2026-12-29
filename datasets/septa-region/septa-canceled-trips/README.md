@@ -102,6 +102,10 @@ In DuckDB use `read_csv(..., types = {'route': 'VARCHAR'})`, in pandas
   2026-02-27, 05-29, 09-11 and 10-21 (`full_coverage` is `false`). Trips due
   during a gap are often never seen, so those days undercount cancellations;
   on 10/21 only 65% of trips are in the feed. Leave them out when comparing.
+  All four were on SEPTA's side and can't be filled in: the feed was up but
+  empty on 2/27, 5/29 and 9/11, and down from the afternoon of 10/21 to the
+  next morning (checked against the archive's raw files,
+  [gtfs-realtime-archiver #77](https://github.com/JarvusInnovations/gtfs-realtime-archiver/issues/77)).
 - **District numbers are for the routes, not the district.** A route that
   clips a district counts in full, and districts that share a route share its
   trips, so don't add districts together or read a number as service inside
