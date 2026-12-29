@@ -33,6 +33,7 @@ export TFP_DATA_DIR=/path/to/working/folder
 python ../septa_gtfs_archive/fetch.py 2025-12-20 2026-12-16   # schedules in force
 python fetch.py 2026-01-04 2026-12-16                         # 30-90 s per day
 python aggregate.py                                           # writes the CSVs
+python by_district.py                                         # district tables, from the CSVs
 ```
 
 `fetch.py` skips days it already has, so a daily run only fetches the new day.
@@ -78,7 +79,16 @@ each writes its own files. Late-2026 files are bigger: give each copy about
 
 Where the method switches on 2026-10-08 the rate doesn't jump: 2.9% of trips
 canceled in the two weeks before, 3.0% in the two weeks after.
-`validate.py` checks the three tables against each other.
+`validate.py` checks the tables against each other.
+
+## By district
+
+`by_district.py` reads only committed files: `route_day.csv`, the districts
+each bus route runs through (`septa-bus-routes.csv`) and the districts where
+each trolley route has a stop. It writes `district_month.csv` and
+`district_summary.csv`. A route's trips count in full in every district it
+serves. The GTFS update reruns it (`../septa_gtfs_update/rebuild.sh`), since a
+new schedule can change which districts a route touches.
 
 ## Known limits
 
